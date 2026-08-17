@@ -40,13 +40,13 @@ class Boolean extends Checkboxes implements BooleanInterface
 
         $yes = new Radio($this->name);
         $yes->init();
-        $yes->uid = md5($this->name . 'radio' . Radio::class);
+        $yes->uid = md5($this->name . 'radio1' . Radio::class);
         $yes->setCheckboxValue("1");
         $yes->setCheckboxLabel($this->yesText);
 
         $no = new Radio($this->name);
         $no->init();
-        $no->uid = md5($this->name . 'radio' . Radio::class);
+        $no->uid = md5($this->name . 'radio0' . Radio::class);
         $no->setCheckboxValue("0");
         $no->setCheckboxLabel($this->noText);
 
@@ -56,8 +56,21 @@ class Boolean extends Checkboxes implements BooleanInterface
         return parent::setList($list);
     }
 
+    public function toData(): array
+    {
+        if ([] === $this->list) {
+            $this->setList();
+        }
+
+        return parent::toData();
+    }
+
     public function onFillValues(FormData $data): void
     {
+        if ([] === $this->list) {
+            $this->setList();
+        }
+
         parent::onFillValues($data);
 
         foreach ($this->list as $item) {
