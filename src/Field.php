@@ -17,6 +17,7 @@ use JDZ\Renderer\Element;
 abstract class Field extends Element implements FieldInterface
 {
     public string $uid = '';
+    private static int $uidSequence = 0;
     public string $prefix = '';
     public string $autocomplete = '';
     public string $errorMessage = 'Incorrect value';
@@ -271,6 +272,14 @@ abstract class Field extends Element implements FieldInterface
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();
+
+        // Every rendered field gets an id so labels can carry for= (a11y).
+        // Lazy: an explicitly assigned uid wins; the sequence suffix keeps
+        // same-named fields across forms on one page collision-free.
+        if ('' === $this->uid) {
+            $this->uid = 'jf-' . substr(md5($this->prefix . '|' . $this->name), 0, 8) . '-' . ++self::$uidSequence;
+        }
+        $attrs['id'] = $this->uid;
 
         if ($this->prefix) {
             $attrs['name'] = $this->prefix . '[' . $this->name . ']';
