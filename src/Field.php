@@ -266,7 +266,10 @@ abstract class Field extends Element implements FieldInterface
 
     public function toStatic(): string
     {
-        return $this->getValue();
+        // A disabled field renders its value as static text, and an unset value
+        // is a legitimate state (a locked row with nothing filled in yet) — so
+        // cast rather than let the declared string return type fatal.
+        return (string)($this->getValue() ?? '');
     }
 
     protected function renderAttrs(): array
