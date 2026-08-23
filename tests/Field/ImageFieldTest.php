@@ -19,6 +19,12 @@ class ImageFieldTest extends TestCase
         $this->assertSame('text', $field->type);
     }
 
+    public function testNoLengthCapOnAMachineWrittenValue(): void
+    {
+        $attrs = $this->attrs(new Image('gallery'));
+        $this->assertArrayNotHasKey('maxlength', $attrs);
+    }
+
     public function testMarkedForThePicker(): void
     {
         $attrs = $this->attrs(new Image('mediafile'));

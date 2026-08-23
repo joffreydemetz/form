@@ -20,6 +20,13 @@ namespace JDZ\Form\Field;
  */
 class Image extends Text
 {
+    /**
+     * No length cap: the value is machine-written by the picker — one library
+     * path, or several comma-joined — and Text's 250-char default is both
+     * meaningless here and small enough to look like a trap on a full gallery.
+     */
+    public int $maxlength = 0;
+
     protected string $mediaFolder = '';
     protected bool $multipleSelection = false;
     protected int $maxSelection = 0;
