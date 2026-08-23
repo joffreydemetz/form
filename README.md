@@ -4,7 +4,7 @@ A framework-agnostic PHP library for building, filtering and validating forms.
 
 ## Features
 
-- 🧱 **Rich field set**: text, email, url, tel, password, search, number, date/datetime/time/month/week/year, color, file, hidden, checkbox, radio, select, textarea
+- 🧱 **Rich field set**: text, email, url, tel, password, search, number, date/datetime/time/month/week/year, color, file, image (media-library picker), hidden, checkbox, radio, select, textarea
 - 🧹 **Filters**: normalize input before validation (string, int, decimal, bool, array, email, url, tel, date, time, color, or a custom callback)
 - ✅ **Rules**: declarative validation with typed error handling
 - 🗂️ **Structure**: group fields into fieldsets and form rows (including boolean, checkboxes, input-group and hidden rows)
