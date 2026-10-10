@@ -401,4 +401,56 @@ class SelectFieldTest extends TestCase
         $this->assertSame('France, United States', $field->toStatic());
         $this->assertSame('multiple', $field->toData()['attrs']['multiple']);
     }
+
+    private static function yesNo(): Select
+    {
+        $field = new Select('ok');
+        $field->setOptions([new SelectFieldOption('0', 'No'), new SelectFieldOption('1', 'Yes')]);
+        return $field;
+    }
+
+    public function testZeroIsAValueInASingleSelect(): void
+    {
+        $field = self::yesNo();
+        $field->setValue('0');
+
+        $this->assertFalse($field->isEmpty());
+        $this->assertSame('No', $field->toStatic());
+        $this->assertSame([true, false], array_column($field->toData()['options'], 'selected'));
+    }
+
+    public function testValuesMatchExactlyNotNumerically(): void
+    {
+        $field = new Select('n');
+        $field->setOptions([
+            new SelectFieldOption('1', 'One'),
+            new SelectFieldOption('01', 'Zero-one'),
+            new SelectFieldOption('1.0', 'One-point-zero'),
+        ]);
+        $field->setValue('1');
+
+        $this->assertSame('One', $field->toStatic());
+        $this->assertSame([true, false, false], array_column($field->toData()['options'], 'selected'));
+    }
+
+    public function testAnIntegerValueMatchesItsOption(): void
+    {
+        // a value straight from the database is an int
+        $field = self::yesNo();
+        $field->setValue(1);
+
+        $this->assertSame('Yes', $field->toStatic());
+    }
+
+    public function testAnImmutableSelectKeepsItsSelection(): void
+    {
+        $field = self::countries();
+        $field->setValue('fr');
+        $field->withImmutable();
+        $field->setValue('us');
+
+        $this->assertSame('fr', $field->getValue());
+        $this->assertSame('France', $field->toStatic());
+        $this->assertSame([true, false, false], array_column($field->toData()['options'], 'selected'));
+    }
 }

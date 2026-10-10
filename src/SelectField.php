@@ -41,9 +41,15 @@ abstract class SelectField extends Field
 
     public function setValue($value): static
     {
+        // an immutable select keeps its selection along with its value
+        if (true === $this->immutable) {
+            return $this;
+        }
+
         $list = [];
 
-        if (!$value) {
+        // "0" is a value: only null, '' and [] mean nothing selected
+        if (null === $value || '' === $value || [] === $value) {
             $list = [];
         } elseif (true === $this->multiple) {
             $list = \is_array($value) ? $value : explode(',', $value);
@@ -130,6 +136,15 @@ abstract class SelectField extends Field
         return empty($this->selected);
     }
 
+    /**
+     * Exact match as strings: '1' is not '01' nor '1.0', and an int from the
+     * database matches its string option.
+     */
+    protected function isSelected(mixed $value): bool
+    {
+        return in_array((string)$value, array_map('strval', $this->selected), true);
+    }
+
     public function toData(): array
     {
         $data = parent::toData();
@@ -154,10 +169,10 @@ abstract class SelectField extends Field
         foreach ($this->options as $item) {
             if ($item instanceof SelectFieldOptgroup) {
                 foreach ($item->options as $option) {
-                    $option->withSelected(in_array($option->value, $this->selected));
+                    $option->withSelected($this->isSelected($option->value));
                 }
             } else {
-                $item->withSelected(in_array($item->value, $this->selected));
+                $item->withSelected($this->isSelected($item->value));
             }
         }
     }
@@ -169,12 +184,12 @@ abstract class SelectField extends Field
         foreach ($this->options as $item) {
             if ($item instanceof SelectFieldOptgroup) {
                 foreach ($item->options as $option) {
-                    if (in_array($option->value, $this->selected)) {
+                    if ($this->isSelected($option->value)) {
                         $readable[] = $option->text;
                     }
                 }
             } else {
-                if (in_array($item->value, $this->selected)) {
+                if ($this->isSelected($item->value)) {
                     $readable[] = $item->text;
                 }
             }
@@ -193,13 +208,13 @@ abstract class SelectField extends Field
                     if (true === $this->niceSearch && !isset($option->searchable)) {
                         $option->searchable = $option->text;
                     }
-                    $option->withSelected(in_array($option->value, $this->selected));
+                    $option->withSelected($this->isSelected($option->value));
                 }
                 $options[] = $item->toData();
                 continue;
             }
 
-            $item->withSelected(in_array($item->value, $this->selected));
+            $item->withSelected($this->isSelected($item->value));
             if (true === $this->niceSearch && null === $item->searchable && '' === $item->text) {
                 $item->searchable = $item->text;
             }
