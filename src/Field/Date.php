@@ -110,10 +110,13 @@ class Date extends InputField
         if ($value) {
             if (preg_match("/^(0000-00-00|1000-01-01).*$/", $value)) {
                 $value = '';
-            } elseif (false === ($test = Carbon::createFromFormat($this->formatInput, $value))) {
-                $value = '';
             } else {
-                $value = $test->format($this->formatInput);
+                // an unparsable value is no value: Carbon throws rather than returning false
+                try {
+                    $value = Carbon::createFromFormat($this->formatInput, $value)->format($this->formatInput);
+                } catch (\InvalidArgumentException $e) {
+                    $value = '';
+                }
             }
         } else {
             $value = '';

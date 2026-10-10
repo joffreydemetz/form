@@ -71,4 +71,12 @@ class DatetimeFieldTest extends TestCase
         $this->assertFalse($field->validate(new FormData(['starts' => '2024-06-15'])));
         $this->assertSame(FormError::INVALID_DATE, $field->errors[0]->code);
     }
+
+    public function testADateWithoutTimeIsNoValueNotACrash(): void
+    {
+        $field = new Datetime('at');
+        $field->setValue('2024-06-15');
+
+        $this->assertSame('', $field->getValue());
+    }
 }

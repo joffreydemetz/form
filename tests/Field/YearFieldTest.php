@@ -42,4 +42,12 @@ class YearFieldTest extends TestCase
         $this->assertFalse($field->validate(new FormData(['vintage' => 'last year'])));
         $this->assertSame(FormError::INVALID_DATE, $field->errors[0]->code);
     }
+
+    public function testAFullDateIsNoYearNotACrash(): void
+    {
+        $field = new Year('y');
+        $field->setValue('2024-06-15');
+
+        $this->assertSame('', $field->getValue());
+    }
 }

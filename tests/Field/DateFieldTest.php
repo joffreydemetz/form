@@ -124,4 +124,37 @@ class DateFieldTest extends TestCase
         $this->assertArrayNotHasKey('min', $attrs);
         $this->assertArrayNotHasKey('max', $attrs);
     }
+
+    public static function unparsableDates(): array
+    {
+        return [
+            'a word'          => ['garbage'],
+            'day first'       => ['15/06/2024'],
+            'trailing junk'   => ['2024-06-15xyz'],
+        ];
+    }
+
+    #[DataProvider('unparsableDates')]
+    public function testAnUnparsableDateIsNoValueNotACrash(string $posted): void
+    {
+        $field = new Date('d');
+        $field->setValue($posted);
+        $field->setMin($posted);
+        $field->setMax($posted);
+
+        $this->assertSame('', $field->getValue());
+        $this->assertSame('', $field->min);
+        $this->assertSame('', $field->max);
+    }
+
+    public function testAFormSubmittingAnUnparsableDateDoesNotCrash(): void
+    {
+        $field = new Date('d');
+        $field->init();
+        $data = new FormData(['d' => 'garbage']);
+
+        $field->filter($data);
+
+        $this->assertSame('', $field->getValue());
+    }
 }
