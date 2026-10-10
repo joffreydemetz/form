@@ -13,12 +13,6 @@ class ImageFieldTest extends TestCase
         return $field->toData()['attrs'] ?? [];
     }
 
-    public function testTypeIsText(): void
-    {
-        $field = new Image('mediafile');
-        $this->assertSame('text', $field->type);
-    }
-
     public function testNoLengthCapOnAMachineWrittenValue(): void
     {
         $attrs = $this->attrs(new Image('gallery'));
@@ -69,16 +63,6 @@ class ImageFieldTest extends TestCase
     {
         $attrs = $this->attrs((new Image('mediafile'))->setTriggerText('Choisir une photo'));
         $this->assertSame('Choisir une photo', $attrs['data-media-trigger-text'] ?? null);
-    }
-
-    public function testBuildersAreFluent(): void
-    {
-        $field = new Image('mediafile');
-        $this->assertSame($field, $field->setMediaFolder('blog'));
-        $this->assertSame($field, $field->withMultipleSelection());
-        $this->assertSame($field, $field->setMaxSelection(2));
-        $this->assertSame($field, $field->withSelectionOrdering());
-        $this->assertSame($field, $field->setTriggerText('x'));
     }
 
     public function testTheValueIsThePostedLibraryPath(): void

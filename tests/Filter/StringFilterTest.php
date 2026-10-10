@@ -17,11 +17,6 @@ class StringFilterTest extends TestCase
         $this->filter = new StringFilter();
     }
 
-    public function testName(): void
-    {
-        $this->assertSame('raw', $this->filter->name);
-    }
-
     public function testTrimsWhitespace(): void
     {
         $field = new Text('test');

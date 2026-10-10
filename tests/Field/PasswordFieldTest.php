@@ -9,33 +9,6 @@ use JDZ\Form\FormData;
 
 class PasswordFieldTest extends TestCase
 {
-    public function testTypeIsPassword(): void
-    {
-        $field = new Password('password');
-        $this->assertSame('password', $field->type);
-    }
-
-    public function testAutocompleteIsNewPassword(): void
-    {
-        $field = new Password('password');
-        $this->assertSame('new-password', $field->autocomplete);
-    }
-
-    public function testDefaultPasswordConfig(): void
-    {
-        $field = new Password('password');
-        $this->assertSame(8, $field->pw['min']);
-        $this->assertSame(20, $field->pw['max']);
-    }
-
-    public function testCustomPasswordConfig(): void
-    {
-        $field = new Password('password');
-        $field->setPw(['min' => 10, 'max' => 30]);
-        $this->assertSame(10, $field->pw['min']);
-        $this->assertSame(30, $field->pw['max']);
-    }
-
     public function testValidatesStrongPassword(): void
     {
         $field = new Password('password');

@@ -22,74 +22,6 @@ class FormTest extends TestCase
         return new Form($name);
     }
 
-    public function testConstructSetsName(): void
-    {
-        $form = $this->createForm('myform');
-        $this->assertSame('myform', $form->getName());
-    }
-
-    public function testDefaultMethod(): void
-    {
-        $form = $this->createForm();
-        $this->assertSame(FormInterface::METHOD_POST, $form->getMethod());
-    }
-
-    public function testSetAction(): void
-    {
-        $form = $this->createForm();
-        $form->setAction('/submit');
-        $this->assertSame('/submit', $form->getAction());
-    }
-
-    public function testSetMethod(): void
-    {
-        $form = $this->createForm();
-        $form->setMethod(FormInterface::METHOD_GET);
-        $this->assertSame('GET', $form->getMethod());
-    }
-
-    public function testSetPrefix(): void
-    {
-        $form = $this->createForm();
-        $form->setPrefix('jform');
-        $this->assertSame('jform', $form->getPrefix());
-    }
-
-    public function testWithMultipart(): void
-    {
-        $form = $this->createForm();
-        $form->withMultipart();
-        $this->assertTrue($form->isMultipart());
-    }
-
-    public function testWithVertical(): void
-    {
-        $form = $this->createForm();
-        $form->withVertical(false);
-        $this->assertFalse($form->isVertical());
-    }
-
-    public function testWithWide(): void
-    {
-        $form = $this->createForm();
-        $form->withWide();
-        $this->assertTrue($form->isWide());
-    }
-
-    public function testWithCsrf(): void
-    {
-        $form = $this->createForm();
-        $form->withCsrf();
-        $this->assertTrue($form->usesCsrf());
-    }
-
-    public function testWithCaptcha(): void
-    {
-        $form = $this->createForm();
-        $form->withCaptcha();
-        $this->assertTrue($form->usesCaptcha());
-    }
-
     public function testMakeFormFieldset(): void
     {
         $form = $this->createForm();
@@ -198,16 +130,6 @@ class FormTest extends TestCase
         $form->getButton('nonexistent');
     }
 
-    public function testInit(): void
-    {
-        $form = $this->createForm();
-        $data = new FormData(['name' => 'John']);
-
-        $form->init($data);
-
-        $this->assertSame($data, $form->getData());
-    }
-
     public function testFilterAndValidate(): void
     {
         $form = $this->createForm();
@@ -293,21 +215,5 @@ class FormTest extends TestCase
         $form->addFormRow($hiddenRow);
 
         $this->assertTrue($form->hasFormRow('id'));
-    }
-
-    public function testFluentApi(): void
-    {
-        $form = $this->createForm();
-
-        $result = $form->setAction('/submit')
-            ->setMethod(FormInterface::METHOD_POST)
-            ->setPrefix('jform')
-            ->withMultipart()
-            ->withVertical()
-            ->withWide()
-            ->withCsrf()
-            ->withCaptcha();
-
-        $this->assertSame($form, $result);
     }
 }

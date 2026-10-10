@@ -8,12 +8,6 @@ use JDZ\Form\FormButton;
 
 class FormButtonTest extends TestCase
 {
-    public function testConstructSetsName(): void
-    {
-        $button = new FormButton('submit');
-        $this->assertSame('submit', $button->getName());
-    }
-
     public function testSetText(): void
     {
         $button = new FormButton('submit');

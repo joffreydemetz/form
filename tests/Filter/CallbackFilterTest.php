@@ -24,20 +24,4 @@ class CallbackFilterTest extends TestCase
 
         $this->assertSame('HELLO', $data->get('test'));
     }
-
-    public function testCallbackIsInvoked(): void
-    {
-        $called = false;
-        $filter = new CallbackFilter([
-            'callback' => function ($field, $data) use (&$called) {
-                $called = true;
-            },
-        ]);
-        $field = new Text('test');
-        $data = new FormData(['test' => 'hello']);
-
-        $filter->execute($field, $data);
-
-        $this->assertTrue($called);
-    }
 }

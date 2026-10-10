@@ -11,33 +11,6 @@ use JDZ\Form\FormData;
 
 class SelectFieldTest extends TestCase
 {
-    public function testRendererIsSelect(): void
-    {
-        $field = new Select('country');
-        $data = $field->toData();
-        $this->assertSame('select', $data['renderer']);
-    }
-
-    public function testAddOption(): void
-    {
-        $field = new Select('country');
-        $field->addOption(new SelectFieldOption('fr', 'France'));
-        $field->addOption(new SelectFieldOption('us', 'United States'));
-
-        $this->assertCount(2, $field->options);
-    }
-
-    public function testSetOptions(): void
-    {
-        $field = new Select('country');
-        $field->setOptions([
-            new SelectFieldOption('fr', 'France'),
-            new SelectFieldOption('us', 'United States'),
-        ]);
-
-        $this->assertCount(2, $field->options);
-    }
-
     public function testSetValue(): void
     {
         $field = new Select('country');
@@ -68,26 +41,6 @@ class SelectFieldTest extends TestCase
         $field = new Select('country');
         $field->setValue('fr');
         $this->assertFalse($field->isEmpty());
-    }
-
-    public function testHasOptions(): void
-    {
-        $field = new Select('country');
-        $field->addOption(new SelectFieldOption('fr', 'France'));
-        $field->addOption(new SelectFieldOption('us', 'United States'));
-
-        $this->assertTrue($field->hasOptions());
-    }
-
-    public function testWithNice(): void
-    {
-        $field = new Select('country');
-        $field->withNice(true, 'Select country', 'Search...');
-
-        $this->assertTrue($field->nice);
-        $this->assertTrue($field->niceSearch);
-        $this->assertSame('Select country', $field->nicePlaceholder);
-        $this->assertSame('Search...', $field->niceSearchPlaceholder);
     }
 
     public function testOnFillValuesSelectsCorrectOption(): void

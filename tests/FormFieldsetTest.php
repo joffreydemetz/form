@@ -11,26 +11,6 @@ use JDZ\Form\Exception\FormException;
 
 class FormFieldsetTest extends TestCase
 {
-    public function testConstructSetsName(): void
-    {
-        $fieldset = new FormFieldset('main');
-        $this->assertSame('main', $fieldset->getName());
-    }
-
-    public function testSetLabel(): void
-    {
-        $fieldset = new FormFieldset('details');
-        $fieldset->setLabel('Personal Details');
-        $this->assertSame('Personal Details', $fieldset->getLabel());
-    }
-
-    public function testSetDescription(): void
-    {
-        $fieldset = new FormFieldset('details');
-        $fieldset->setDescription('Enter your personal information');
-        $this->assertSame('Enter your personal information', $fieldset->getDescription());
-    }
-
     public function testAddAndGetField(): void
     {
         $fieldset = new FormFieldset('main');

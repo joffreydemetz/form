@@ -3,65 +3,33 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\EmailRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class EmailRuleTest extends TestCase
+class EmailRuleTest extends RuleTestCase
 {
-    private EmailRule $rule;
-
-    protected function setUp(): void
+    protected function rule(): Rule
     {
-        $this->rule = new EmailRule();
+        return new EmailRule();
     }
 
-    public function testPassesForValidEmail(): void
+    public static function accepted(): array
     {
-        $field = new Text('email');
-        $field->setValue('user@example.com');
-        $data = new FormData(['email' => 'user@example.com']);
-
-        $this->rule->execute($field, $data);
-        $this->assertTrue(true);
+        return [
+            'plain' => ['user@example.com'],
+            'dots, plus and subdomain' => ['first.last+tag@sub.example.org'],
+            'empty (not checked)' => [''],
+        ];
     }
 
-    public function testThrowsForInvalidEmail(): void
+    public static function rejected(): array
     {
-        $this->expectException(InvalidException::class);
-
-        $field = new Text('email');
-        $field->setValue('not-an-email');
-        $data = new FormData(['email' => 'not-an-email']);
-
-        $this->rule->execute($field, $data);
-    }
-
-    public function testThrowsForEmailWithoutAt(): void
-    {
-        $this->expectException(InvalidException::class);
-
-        $field = new Text('email');
-        $field->setValue('userexample.com');
-        $data = new FormData(['email' => 'userexample.com']);
-
-        $this->rule->execute($field, $data);
-    }
-
-    public function testSkipsEmptyValue(): void
-    {
-        $field = new Text('email');
-        $field->setValue('');
-        $data = new FormData(['email' => '']);
-
-        $this->rule->execute($field, $data);
-        $this->assertTrue(true);
-    }
-
-    public function testNameIsEmail(): void
-    {
-        $this->assertSame('email', $this->rule->name);
+        return [
+            'no at sign' => ['userexample.com'],
+            'a word' => ['not-an-email'],
+            'no domain' => ['user@'],
+            'no local part' => ['@example.com'],
+            'a space' => ['user@exa mple.com'],
+        ];
     }
 }

@@ -3,44 +3,27 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\BotRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class BotRuleTest extends TestCase
+class BotRuleTest extends RuleTestCase
 {
-    private BotRule $rule;
-
-    protected function setUp(): void
+    protected function rule(): Rule
     {
-        $this->rule = new BotRule();
+        return new BotRule();
     }
 
-    public function testPassesWhenFieldIsEmpty(): void
+    public static function accepted(): array
     {
-        $field = new Text('honeypot');
-        $field->setValue('');
-        $data = new FormData(['honeypot' => '']);
-
-        $this->rule->execute($field, $data);
-        $this->assertTrue(true);
+        return [
+            'an empty honeypot' => [''],
+        ];
     }
 
-    public function testThrowsWhenFieldHasValue(): void
+    public static function rejected(): array
     {
-        $this->expectException(InvalidException::class);
-
-        $field = new Text('honeypot');
-        $field->setValue('bot-filled-this');
-        $data = new FormData(['honeypot' => 'bot-filled-this']);
-
-        $this->rule->execute($field, $data);
-    }
-
-    public function testNameIsBot(): void
-    {
-        $this->assertSame('bot', $this->rule->name);
+        return [
+            'a filled honeypot' => ['bot-filled-this'],
+        ];
     }
 }

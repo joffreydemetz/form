@@ -3,52 +3,30 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\GtRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class GtRuleTest extends TestCase
+class GtRuleTest extends RuleTestCase
 {
-    public function testPassesWhenValueIsGreater(): void
+    protected function rule(): Rule
     {
-        $rule = new GtRule();
-        $rule->setCompareTo('min');
-
-        $field = new Text('max');
-        $field->setValue('10');
-        $data = new FormData(['min' => '5', 'max' => '10']);
-
-        $rule->execute($field, $data);
-        $this->assertTrue(true);
+        return (new GtRule())->setCompareTo('min');
     }
 
-    public function testThrowsWhenValueIsNotGreater(): void
+    public static function accepted(): array
     {
-        $this->expectException(InvalidException::class);
-
-        $rule = new GtRule();
-        $rule->setCompareTo('min');
-
-        $field = new Text('max');
-        $field->setValue('3');
-        $data = new FormData(['min' => '5', 'max' => '3']);
-
-        $rule->execute($field, $data);
+        return [
+            'greater' => ['10', ['min' => '5']],
+            'empty (not checked)' => ['', ['min' => '5']],
+        ];
     }
 
-    public function testThrowsWhenValuesAreEqual(): void
+    public static function rejected(): array
     {
-        $this->expectException(InvalidException::class);
-
-        $rule = new GtRule();
-        $rule->setCompareTo('min');
-
-        $field = new Text('max');
-        $field->setValue('5');
-        $data = new FormData(['min' => '5', 'max' => '5']);
-
-        $rule->execute($field, $data);
+        return [
+            'smaller' => ['3', ['min' => '5']],
+            'equal' => ['5', ['min' => '5']],
+            'not a number (cast to 0)' => ['abc', ['min' => '0']],
+        ];
     }
 }

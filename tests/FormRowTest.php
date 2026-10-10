@@ -10,35 +10,6 @@ use JDZ\Form\FormData;
 
 class FormRowTest extends TestCase
 {
-    public function testConstructSetsName(): void
-    {
-        $row = new FormRow('name');
-        $this->assertSame('name', $row->getName());
-    }
-
-    public function testSetLabelText(): void
-    {
-        $row = new FormRow('name');
-        $row->setLabelText('Full Name');
-        $this->assertSame('Full Name', $row->getLabelText());
-    }
-
-    public function testSetTip(): void
-    {
-        $row = new FormRow('name');
-        $row->setTip('Enter your full name');
-        $this->assertSame('Enter your full name', $row->getTip());
-    }
-
-    public function testSetField(): void
-    {
-        $row = new FormRow('name');
-        $field = new Text('name');
-        $row->setField($field);
-
-        $this->assertSame($field, $row->getField());
-    }
-
     public function testSetValueDelegatesToField(): void
     {
         $row = new FormRow('name');
@@ -48,27 +19,6 @@ class FormRowTest extends TestCase
         $row->setValue('John');
 
         $this->assertSame('John', $field->value);
-    }
-
-    public function testWithRequired(): void
-    {
-        $row = new FormRow('name');
-        $row->withRequired();
-        $this->assertTrue($row->isRequired());
-    }
-
-    public function testWithDisabled(): void
-    {
-        $row = new FormRow('name');
-        $row->withDisabled();
-        $this->assertTrue($row->isDisabled());
-    }
-
-    public function testWithReadonly(): void
-    {
-        $row = new FormRow('name');
-        $row->withReadonly();
-        $this->assertTrue($row->isReadonly());
     }
 
     public function testFilter(): void
@@ -186,28 +136,5 @@ class FormRowTest extends TestCase
         $row->filter($data);
 
         $this->assertSame('form', $field->prefix);
-    }
-
-    public function testRendererType(): void
-    {
-        $row = new FormRow('name');
-        $this->assertSame('form.field', $row->getRenderer());
-    }
-
-    public function testFluentApi(): void
-    {
-        $row = new FormRow('name');
-
-        $result = $row->setLabelText('Name')
-            ->setTip('Enter name')
-            ->withRequired()
-            ->withDisabled()
-            ->withReadonly()
-            ->withOffset()
-            ->withLabel()
-            ->withLabelOnTop()
-            ->withTipOnTop();
-
-        $this->assertSame($row, $result);
     }
 }

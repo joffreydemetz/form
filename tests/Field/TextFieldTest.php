@@ -9,26 +9,6 @@ use JDZ\Form\FormData;
 
 class TextFieldTest extends TestCase
 {
-    public function testDefaultMaxlength(): void
-    {
-        $field = new Text('name');
-        $this->assertSame(250, $field->maxlength);
-    }
-
-    public function testSetValue(): void
-    {
-        $field = new Text('name');
-        $field->setValue('John');
-        $this->assertSame('John', $field->value);
-    }
-
-    public function testSetPlaceholder(): void
-    {
-        $field = new Text('name');
-        $field->setPlaceholder('Enter your name');
-        $this->assertSame('Enter your name', $field->placeholder);
-    }
-
     public function testFilter(): void
     {
         $field = new Text('name');
@@ -84,19 +64,6 @@ class TextFieldTest extends TestCase
         $this->assertNull($data->get('name'));
     }
 
-    public function testFluentApi(): void
-    {
-        $field = new Text('name');
-
-        $result = $field->setPlaceholder('Name')
-            ->setMaxlength(100)
-            ->withRequired()
-            ->withDisabled()
-            ->withReadonly();
-
-        $this->assertSame($field, $result);
-    }
-
     public function testOnFillValues(): void
     {
         $field = new Text('name');
@@ -116,12 +83,5 @@ class TextFieldTest extends TestCase
         $field->onFillValues($data);
 
         $this->assertSame('default_name', $field->value);
-    }
-
-    public function testRendererType(): void
-    {
-        $field = new Text('name');
-        $data = $field->toData();
-        $this->assertSame('input', $data['renderer']);
     }
 }

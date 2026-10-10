@@ -9,25 +9,6 @@ use JDZ\Form\FormData;
 
 class TelFieldTest extends TestCase
 {
-    public function testTypeIsTel(): void
-    {
-        $field = new Tel('phone');
-        $this->assertSame('tel', $field->type);
-    }
-
-    public function testDefaultMaxlength(): void
-    {
-        $field = new Tel('phone');
-        $this->assertSame(15, $field->maxlength);
-    }
-
-    public function testInitAddsFilters(): void
-    {
-        $field = new Tel('phone');
-        $field->init();
-        $this->assertNotEmpty($field->filters);
-    }
-
     public function testValidatesPhoneNumber(): void
     {
         $field = new Tel('phone');

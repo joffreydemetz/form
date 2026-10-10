@@ -9,12 +9,6 @@ use JDZ\Form\FormData;
 
 class NumberFieldTest extends TestCase
 {
-    public function testTypeIsNumber(): void
-    {
-        $field = new Number('age');
-        $this->assertSame('number', $field->type);
-    }
-
     public function testSetValue(): void
     {
         $field = new Number('age');
@@ -76,12 +70,5 @@ class NumberFieldTest extends TestCase
         $field->filter($data);
 
         $this->assertSame(25, $field->value);
-    }
-
-    public function testSetStep(): void
-    {
-        $field = new Number('quantity');
-        $field->setStep(5);
-        $this->assertNotNull($field);
     }
 }

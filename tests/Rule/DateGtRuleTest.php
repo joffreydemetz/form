@@ -3,44 +3,30 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\DateGtRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class DateGtRuleTest extends TestCase
+class DateGtRuleTest extends RuleTestCase
 {
-    public function testPassesWhenDateIsGreater(): void
+    protected function rule(): Rule
     {
-        $rule = new DateGtRule();
-        $rule->setCompareTo('start_date');
-
-        $field = new Text('end_date');
-        $field->setValue('2024-12-31');
-        $data = new FormData([
-            'start_date' => '2024-01-01',
-            'end_date' => '2024-12-31',
-        ]);
-
-        $rule->execute($field, $data);
-        $this->assertTrue(true);
+        return (new DateGtRule())->setCompareTo('start');
     }
 
-    public function testThrowsWhenDateIsNotGreater(): void
+    public static function accepted(): array
     {
-        $this->expectException(InvalidException::class);
+        return [
+            'later' => ['2024-12-31', ['start' => '2024-01-01']],
+            'no control date' => ['2024-01-01', ['start' => '']],
+            'empty (not checked)' => ['', ['start' => '2024-01-01']],
+        ];
+    }
 
-        $rule = new DateGtRule();
-        $rule->setCompareTo('start_date');
-
-        $field = new Text('end_date');
-        $field->setValue('2023-01-01');
-        $data = new FormData([
-            'start_date' => '2024-01-01',
-            'end_date' => '2023-01-01',
-        ]);
-
-        $rule->execute($field, $data);
+    public static function rejected(): array
+    {
+        return [
+            'earlier' => ['2023-01-01', ['start' => '2024-01-01']],
+            'same day' => ['2024-01-01', ['start' => '2024-01-01']],
+        ];
     }
 }

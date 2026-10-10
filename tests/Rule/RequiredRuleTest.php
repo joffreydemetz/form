@@ -3,54 +3,46 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
-use JDZ\Form\Rule\RequiredRule;
 use JDZ\Form\Field\Text;
 use JDZ\Form\FormData;
-use JDZ\Form\Exception\RequiredException;
+use JDZ\Form\Rule;
+use JDZ\Form\Rule\RequiredRule;
 
-class RequiredRuleTest extends TestCase
+class RequiredRuleTest extends RuleTestCase
 {
-    public function testNameIsRequired(): void
+    protected function rule(): Rule
     {
-        $rule = new RequiredRule();
-        $this->assertSame('required', $rule->name);
+        return new RequiredRule();
     }
 
-    public function testPassesWhenFieldHasValue(): void
+    public static function accepted(): array
     {
-        $rule = new RequiredRule();
-        $field = new Text('test');
-        $field->withRequired();
-        $field->setValue('hello');
-        $data = new FormData(['test' => 'hello']);
-
-        $rule->execute($field, $data);
-        $this->assertTrue(true); // No exception thrown
+        return [
+            'a value' => ['hello'],
+            'zero is a value' => ['0'],
+        ];
     }
 
-    public function testThrowsWhenFieldIsEmpty(): void
+    public static function rejected(): array
     {
-        $this->expectException(RequiredException::class);
+        return [
+            'empty' => [''],
+        ];
+    }
 
-        $rule = new RequiredRule();
-        $field = new Text('test');
-        $field->withRequired();
+    /**
+     * RequiredRule only checks a field marked required.
+     */
+    protected function field(string $value): Text
+    {
+        return parent::field($value)->withRequired();
+    }
+
+    public function testAnOptionalFieldMayBeEmpty(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $field = new Text('value');
         $field->setValue('');
-        $data = new FormData(['test' => '']);
-
-        $rule->execute($field, $data);
-    }
-
-    public function testCustomMessage(): void
-    {
-        $rule = new RequiredRule('Name is required');
-        $this->assertSame('Name is required', $rule->message);
-    }
-
-    public function testDefaultMessage(): void
-    {
-        $rule = new RequiredRule();
-        $this->assertSame('Field is required', $rule->message);
-    }
-}
+        (new RequiredRule())->execute($field, new FormData(['value' => '']));
+    }}

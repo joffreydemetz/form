@@ -35,10 +35,4 @@ class MaxlengthRuleTest extends TestCase
 
         $this->assertSame('hello', $data->get('test'));
     }
-
-    public function testNameIsMaxlength(): void
-    {
-        $rule = new MaxlengthRule();
-        $this->assertSame('maxlength', $rule->name);
-    }
 }

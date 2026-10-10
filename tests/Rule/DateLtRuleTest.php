@@ -3,44 +3,30 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\DateLtRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class DateLtRuleTest extends TestCase
+class DateLtRuleTest extends RuleTestCase
 {
-    public function testPassesWhenDateIsLess(): void
+    protected function rule(): Rule
     {
-        $rule = new DateLtRule();
-        $rule->setCompareTo('end_date');
-
-        $field = new Text('start_date');
-        $field->setValue('2024-01-01');
-        $data = new FormData([
-            'start_date' => '2024-01-01',
-            'end_date' => '2024-12-31',
-        ]);
-
-        $rule->execute($field, $data);
-        $this->assertTrue(true);
+        return (new DateLtRule())->setCompareTo('end');
     }
 
-    public function testThrowsWhenDateIsNotLess(): void
+    public static function accepted(): array
     {
-        $this->expectException(InvalidException::class);
+        return [
+            'earlier' => ['2024-01-01', ['end' => '2024-12-31']],
+            'no control date' => ['2025-01-01', ['end' => '']],
+            'empty (not checked)' => ['', ['end' => '2024-01-01']],
+        ];
+    }
 
-        $rule = new DateLtRule();
-        $rule->setCompareTo('end_date');
-
-        $field = new Text('start_date');
-        $field->setValue('2025-01-01');
-        $data = new FormData([
-            'start_date' => '2025-01-01',
-            'end_date' => '2024-12-31',
-        ]);
-
-        $rule->execute($field, $data);
+    public static function rejected(): array
+    {
+        return [
+            'later' => ['2025-01-01', ['end' => '2024-12-31']],
+            'same day' => ['2024-12-31', ['end' => '2024-12-31']],
+        ];
     }
 }

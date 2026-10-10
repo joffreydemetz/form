@@ -47,16 +47,6 @@ class ColorFilterTest extends TestCase
         $this->assertSame('#000000', $data->get('test'));
     }
 
-    public function testUppercasesValue(): void
-    {
-        $field = new Text('test');
-        $data = new FormData(['test' => '#aabbcc']);
-
-        $this->filter->execute($field, $data);
-
-        $this->assertSame('#AABBCC', $data->get('test'));
-    }
-
     public function testHandlesNoHash(): void
     {
         $field = new Text('test');

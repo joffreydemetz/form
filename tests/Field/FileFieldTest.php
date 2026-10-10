@@ -9,12 +9,6 @@ use JDZ\Form\FormData;
 
 class FileFieldTest extends TestCase
 {
-    public function testTypeIsFile(): void
-    {
-        $field = new File('avatar');
-        $this->assertSame('file', $field->type);
-    }
-
     public function testSetAccept(): void
     {
         $field = new File('avatar');

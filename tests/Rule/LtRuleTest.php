@@ -3,52 +3,29 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\LtRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class LtRuleTest extends TestCase
+class LtRuleTest extends RuleTestCase
 {
-    public function testPassesWhenValueIsLess(): void
+    protected function rule(): Rule
     {
-        $rule = new LtRule();
-        $rule->setCompareTo('max');
-
-        $field = new Text('min');
-        $field->setValue('3');
-        $data = new FormData(['max' => '10', 'min' => '3']);
-
-        $rule->execute($field, $data);
-        $this->assertTrue(true);
+        return (new LtRule())->setCompareTo('max');
     }
 
-    public function testThrowsWhenValueIsNotLess(): void
+    public static function accepted(): array
     {
-        $this->expectException(InvalidException::class);
-
-        $rule = new LtRule();
-        $rule->setCompareTo('max');
-
-        $field = new Text('min');
-        $field->setValue('15');
-        $data = new FormData(['max' => '10', 'min' => '15']);
-
-        $rule->execute($field, $data);
+        return [
+            'smaller' => ['3', ['max' => '10']],
+            'empty (not checked)' => ['', ['max' => '10']],
+        ];
     }
 
-    public function testThrowsWhenValuesAreEqual(): void
+    public static function rejected(): array
     {
-        $this->expectException(InvalidException::class);
-
-        $rule = new LtRule();
-        $rule->setCompareTo('max');
-
-        $field = new Text('min');
-        $field->setValue('10');
-        $data = new FormData(['max' => '10', 'min' => '10']);
-
-        $rule->execute($field, $data);
+        return [
+            'greater' => ['15', ['max' => '10']],
+            'equal' => ['10', ['max' => '10']],
+        ];
     }
 }

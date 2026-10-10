@@ -3,50 +3,29 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\EqualsRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class EqualsRuleTest extends TestCase
+class EqualsRuleTest extends RuleTestCase
 {
-    public function testPassesWhenValuesMatch(): void
+    protected function rule(): Rule
     {
-        $rule = new EqualsRule();
-        $rule->setCompareTo('password');
-
-        $field = new Text('password_confirm');
-        $field->setValue('secret123');
-        $data = new FormData([
-            'password' => 'secret123',
-            'password_confirm' => 'secret123',
-        ]);
-
-        $rule->execute($field, $data);
-        $this->assertTrue(true);
+        return (new EqualsRule())->setCompareTo('password');
     }
 
-    public function testThrowsWhenValuesDontMatch(): void
+    public static function accepted(): array
     {
-        $this->expectException(InvalidException::class);
-
-        $rule = new EqualsRule();
-        $rule->setCompareTo('password');
-
-        $field = new Text('password_confirm');
-        $field->setValue('different');
-        $data = new FormData([
-            'password' => 'secret123',
-            'password_confirm' => 'different',
-        ]);
-
-        $rule->execute($field, $data);
+        return [
+            'same value' => ['secret123', ['password' => 'secret123']],
+            'empty (not checked)' => ['', ['password' => 'secret123']],
+        ];
     }
 
-    public function testNameIsEquals(): void
+    public static function rejected(): array
     {
-        $rule = new EqualsRule();
-        $this->assertSame('equals', $rule->name);
+        return [
+            'different' => ['different', ['password' => 'secret123']],
+            'case differs' => ['Secret123', ['password' => 'secret123']],
+        ];
     }
 }

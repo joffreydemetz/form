@@ -3,59 +3,33 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
 
-use PHPUnit\Framework\TestCase;
+use JDZ\Form\Rule;
 use JDZ\Form\Rule\TelRule;
-use JDZ\Form\Field\Text;
-use JDZ\Form\FormData;
-use JDZ\Form\Exception\InvalidException;
 
-class TelRuleTest extends TestCase
+class TelRuleTest extends RuleTestCase
 {
-    private TelRule $rule;
-
-    protected function setUp(): void
+    protected function rule(): Rule
     {
-        $this->rule = new TelRule();
+        return new TelRule();
     }
 
-    public function testPassesForValidPhoneNumber(): void
+    public static function accepted(): array
     {
-        $field = new Text('phone');
-        $field->setValue('+33123456789');
-        $data = new FormData(['phone' => '+33123456789']);
-
-        $this->rule->execute($field, $data);
-        $this->assertTrue(true);
+        return [
+            'international' => ['+33123456789'],
+            'dotted' => ['01.23.45.67.89'],
+            'dashes and brackets' => ['(01)23-45-67'],
+            'empty (not checked)' => [''],
+        ];
     }
 
-    public function testPassesForPhoneWithDots(): void
+    public static function rejected(): array
     {
-        $field = new Text('phone');
-        $field->setValue('01.23.45.67.89');
-        $data = new FormData(['phone' => '01.23.45.67.89']);
-
-        $this->rule->execute($field, $data);
-        $this->assertTrue(true);
-    }
-
-    public function testThrowsForTooShortNumber(): void
-    {
-        $this->expectException(InvalidException::class);
-
-        $field = new Text('phone');
-        $field->setValue('123');
-        $data = new FormData(['phone' => '123']);
-
-        $this->rule->execute($field, $data);
-    }
-
-    public function testSkipsEmptyValue(): void
-    {
-        $field = new Text('phone');
-        $field->setValue('');
-        $data = new FormData(['phone' => '']);
-
-        $this->rule->execute($field, $data);
-        $this->assertTrue(true);
+        return [
+            'too short' => ['123'],
+            'too long' => ['0123456789012345'],
+            'spaces' => ['01 23 45 67 89'],
+            'letters' => ['abcdefgh'],
+        ];
     }
 }
