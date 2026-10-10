@@ -330,4 +330,42 @@ class FieldTest extends TestCase
         $this->assertSame('', $copy->default);
         $this->assertSame('Jane', $field->value, 'the original keeps its state');
     }
+
+    public function testARequiredFieldWithoutAnyValueFails(): void
+    {
+        $field = new Text('name');
+        $field->withRequired();
+
+        $this->assertFalse($field->validate(new FormData([])));
+        $this->assertSame(FormError::REQUIRED, $field->errors[0]->code);
+    }
+
+    public function testFilteringAMissingValueGivesAnEmptyString(): void
+    {
+        $field = new Text('name');
+        $data = new FormData([]);
+
+        $field->filter($data);
+
+        $this->assertSame('', $data->get('name'));
+    }
+
+    public function testANumericStringPositionIsAccepted(): void
+    {
+        $field = new Text('name');
+        $field->setPosition('3');
+
+        $this->assertSame(3, $field->toData()['position'] ?? null);
+    }
+
+    public function testSetRulesKeysTheRulesByName(): void
+    {
+        $field = new Text('name');
+        $field->setRules([new CallbackRule()]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Rule already set for condition');
+
+        $field->addRule(new CallbackRule());
+    }
 }

@@ -24,7 +24,8 @@ class StringFilter extends Filter
 
     protected function clean($value): mixed
     {
-        $value = parent::clean($value);
+        // a missing value (null) or a number is cleaned as a string
+        $value = (string)parent::clean($value ?? '');
 
         $value = \mb_encode_numericentity(
             \htmlspecialchars_decode(\htmlentities($value, \ENT_NOQUOTES, 'UTF-8', false), \ENT_NOQUOTES),

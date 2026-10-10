@@ -116,7 +116,11 @@ abstract class Field extends Element implements FieldInterface
 
     public function setRules(array $rules): static
     {
-        $this->rules = $rules;
+        // keyed by name, like addRule(): a second rule of the same name replaces the first
+        $this->rules = [];
+        foreach ($rules as $rule) {
+            $this->rules[$rule->name] = $rule;
+        }
         return $this;
     }
 
@@ -187,7 +191,7 @@ abstract class Field extends Element implements FieldInterface
 
     public function isEmpty(): bool
     {
-        return '' === $this->value;
+        return '' === $this->value || null === $this->value;
     }
 
     public function filter(FormData $data): static
@@ -318,7 +322,7 @@ abstract class Field extends Element implements FieldInterface
 
     public function setPosition(int|string $position): static
     {
-        $this->position = $position;
+        $this->position = (int)$position;
         return $this;
     }
 }
