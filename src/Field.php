@@ -209,6 +209,9 @@ abstract class Field extends Element implements FieldInterface
 
     public function validate(FormData $data): bool
     {
+        // each validation starts clean: a value fixed since the last one must pass
+        $this->errors = [];
+
         if (true === $this->disabled) {
             $data->erase($this->name);
             return true;

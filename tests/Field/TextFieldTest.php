@@ -6,6 +6,7 @@ namespace JDZ\Form\Tests\Field;
 use PHPUnit\Framework\TestCase;
 use JDZ\Form\Field\Text;
 use JDZ\Form\FormData;
+use JDZ\Form\Rule\MaxlengthRule;
 
 class TextFieldTest extends TestCase
 {
@@ -83,5 +84,31 @@ class TextFieldTest extends TestCase
         $field->onFillValues($data);
 
         $this->assertSame('default_name', $field->value);
+    }
+
+    public function testValidatingAgainAfterAFixPasses(): void
+    {
+        $field = new Text('name');
+        $field->withRequired();
+
+        $empty = new FormData(['name' => '']);
+        $field->filter($empty);
+        $this->assertFalse($field->validate($empty));
+
+        $filled = new FormData(['name' => 'Jane']);
+        $field->filter($filled);
+        $this->assertTrue($field->validate($filled), 'errors of a previous validation must not stick');
+        $this->assertSame([], $field->errors);
+    }
+
+    public function testTheMaxlengthRuleIsAddedOnce(): void
+    {
+        $field = new Text('name');
+        $data = new FormData(['name' => 'Jane']);
+
+        $field->validate($data);
+        $field->validate($data);
+
+        $this->assertCount(1, array_filter($field->rules, fn($rule) => $rule instanceof MaxlengthRule));
     }
 }

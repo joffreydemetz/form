@@ -51,7 +51,8 @@ abstract class InputField extends Field
     public function validate(FormData $data): bool
     {
         if ($this->maxlength > 0 && !isset($this->rules['maxlength'])) {
-            \array_unshift($this->rules, new MaxlengthRule('This field exceeds the allowed length'));
+            // keyed by its name, so the isset() above sees it on the next call
+            $this->rules = ['maxlength' => new MaxlengthRule('This field exceeds the allowed length')] + $this->rules;
         }
         return parent::validate($data);
     }
