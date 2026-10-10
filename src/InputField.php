@@ -19,6 +19,12 @@ abstract class InputField extends Field
     public string $placeholder = '';
     public string $pattern = '';
     public int $maxlength = 0;
+
+    /**
+     * Server side, an over-long value is cut to maxlength (MaxlengthRule).
+     * A field whose value must never be altered (a password) turns this off.
+     */
+    protected bool $truncatesToMaxlength = true;
     protected string $renderer = 'input';
 
     public function __clone()
@@ -50,7 +56,7 @@ abstract class InputField extends Field
 
     public function validate(FormData $data): bool
     {
-        if ($this->maxlength > 0 && !isset($this->rules['maxlength'])) {
+        if ($this->truncatesToMaxlength && $this->maxlength > 0 && !isset($this->rules['maxlength'])) {
             // keyed by its name, so the isset() above sees it on the next call
             $this->rules = ['maxlength' => new MaxlengthRule('This field exceeds the allowed length')] + $this->rules;
         }

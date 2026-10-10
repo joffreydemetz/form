@@ -15,6 +15,9 @@ class Password extends InputField
     public string $autocomplete = 'new-password';
     public string $errorMessage = 'Invalid password';
 
+    // an over-long password is rejected by the policy ({min,max}), never shortened
+    protected bool $truncatesToMaxlength = false;
+
     public array $pw = [
         'min' => 8,
         'max' => 20,

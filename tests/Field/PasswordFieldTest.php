@@ -50,6 +50,7 @@ class PasswordFieldTest extends TestCase
             'no digit'       => ['Strong!Pass'],
             'no special'     => ['Str0ngPass1'],
             'too short'      => ['St0!ng'],
+            'too long'       => ['Str0ng!Pass-Str0ng!Pass'],
             'a space'        => ['Str0ng! Pass'],
         ];
     }
