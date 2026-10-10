@@ -24,8 +24,8 @@ class MaxlengthRule extends Rule
             $value = $data->get($field->getName());
 
             if ($field->maxlength > 0) {
-                if (strlen($value) > $field->maxlength) {
-                    $value = substr($value, 0, $field->maxlength);
+                if (mb_strlen($value) > $field->maxlength) {
+                    $value = mb_substr($value, 0, $field->maxlength);
                     $field->setValue($value);
                     $data->set($field->getName(), $value);
                 }
