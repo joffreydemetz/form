@@ -77,4 +77,15 @@ class StringFilterTest extends TestCase
 
         $this->assertSame('trimmed', $field->value);
     }
+
+    public function testKeepsZero(): void
+    {
+        // "0" is a value: empty() must not turn it into the empty string
+        $field = new Text('test');
+        $data = new FormData(['test' => '0']);
+
+        $this->filter->execute($field, $data);
+
+        $this->assertSame('0', $data->get('test'));
+    }
 }

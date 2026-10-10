@@ -32,7 +32,8 @@ class StringFilter extends Filter
             'UTF-8'
         );
 
-        if (empty($value)) {
+        // empty() would also swallow the value "0"
+        if ('' === $value) {
             return $this->config->get('emptyString', '');
         }
 
