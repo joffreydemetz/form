@@ -564,4 +564,11 @@ class FormRowTest extends TestCase
         $this->assertTrue($row->validate($filled));
         $this->assertSame([], $row->getErrors());
     }
+
+    public function testSetFormRowPositionOutsideAFieldsetIsANoOp(): void
+    {
+        $row = new FormRow('name');
+
+        $this->assertSame($row, $row->setFormRowPosition('first'));
+    }
 }

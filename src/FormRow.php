@@ -162,7 +162,10 @@ class FormRow extends Element implements FormRowInterface
 
     public function setFormRowPosition(int|string $position, string $direction = 'before'): static
     {
-        $this->fieldset->setFormRowPosition($this->getName(), $position, $direction);
+        // outside a fieldset there is nothing to order, like the After/Before helpers
+        if ($this->fieldset) {
+            $this->fieldset->setFormRowPosition($this->getName(), $position, $direction);
+        }
         return $this;
     }
 

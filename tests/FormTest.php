@@ -810,4 +810,44 @@ class FormTest extends TestCase
         $this->assertFalse($form->submit());
         $this->assertCount(1, $form->getErrors(), 'one error, not the sum of every submit');
     }
+
+    public function testGetValueReadsTheFieldValue(): void
+    {
+        $form = $this->createForm('contact');
+        $form->makeFormFieldset('main');
+        $form->addFormRow($this->textRow('name', 'Name'));
+        $form->init(new FormData(['name' => 'Ada']));
+
+        $this->assertSame('Ada', $form->getValue('name'));
+    }
+
+    public function testAddingAHiddenRowTwiceReturnsTheStoredOne(): void
+    {
+        $form = $this->createForm();
+        $first = $form->addFormRow($this->hiddenRow('id'));
+
+        $second = $form->addFormRow($this->hiddenRow('id'));
+
+        $this->assertSame($first, $second);
+        $this->assertSame($first, $form->getFormRow('id'));
+    }
+
+    public function testARefusingHiddenRowIsDroppedNotTheVisibleRowOfTheSameName(): void
+    {
+        $form = $this->createForm('contact');
+        $form->makeFormFieldset('main');
+        $visible = $form->addFormRow($this->textRow('token', 'Token'));
+        $refusing = new class('token') extends HiddenRow {
+            public function onPrepare(): bool
+            {
+                return false;
+            }
+        };
+        $form->addFormRow($refusing);
+
+        $form->init(new FormData(['token' => 'x']));
+
+        $this->assertSame($visible, $form->getFieldset('main')->getFormRow('token'));
+        $this->assertSame([], array_keys($form->toData()['fields'] ?? []), 'the hidden row is gone');
+    }
 }

@@ -309,7 +309,8 @@ class Form extends Element implements FormInterface
             $this->formRows[$name] = $field;
         }
 
-        return $field;
+        // the stored row, as the fieldset path returns it
+        return $this->formRows[$name];
     }
 
     public function hasFormRow(string $name, string $fieldsetName = ''): bool
@@ -389,7 +390,8 @@ class Form extends Element implements FormInterface
 
     public function getValue(string $fieldName): mixed
     {
-        return $this->getFormRow($fieldName)->value;
+        // the value lives on the row's field
+        return $this->getFormRow($fieldName)->getField()?->getValue();
     }
 
     public function getFormRowNames(): array
@@ -480,9 +482,11 @@ class Form extends Element implements FormInterface
             }
         }
 
-        foreach ($this->formRows as $field) {
+        // hidden rows are dropped from the hidden list itself: removeFormRow() would
+        // look in the fieldsets first and drop a visible row of the same name
+        foreach ($this->formRows as $name => $field) {
             if (false === $field->onPrepare()) {
-                $this->removeFormRow($field->getName());
+                unset($this->formRows[$name]);
             }
         }
     }
