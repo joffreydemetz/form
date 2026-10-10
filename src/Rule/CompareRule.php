@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Rule;
 
+use Carbon\Carbon;
 use JDZ\Form\FormError;
 use JDZ\Form\Rule;
 
@@ -21,5 +22,17 @@ abstract class CompareRule extends Rule
     {
         $this->compareTo = $compareTo;
         return $this;
+    }
+
+    /**
+     * A date to compare, or null when the value cannot be parsed (Carbon throws).
+     */
+    protected function toDate(mixed $value): ?Carbon
+    {
+        try {
+            return new Carbon($value);
+        } catch (\InvalidArgumentException $e) {
+            return null;
+        }
     }
 }

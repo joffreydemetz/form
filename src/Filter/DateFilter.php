@@ -25,7 +25,11 @@ class DateFilter extends Filter
             return '';
         }
 
-        $test = Carbon::createFromFormat($this->config->get('format'), $value);
+        try {
+            $test = Carbon::createFromFormat($this->config->get('format'), $value);
+        } catch (\InvalidArgumentException $e) {
+            return '';
+        }
 
         if (false === $test) {
             return '';

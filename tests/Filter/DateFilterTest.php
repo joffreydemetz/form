@@ -67,4 +67,16 @@ class DateFilterTest extends TestCase
 
         $this->assertSame('2024-06-15 14:30:00', $data->get('test'));
     }
+
+    public function testAnUnparsableDateBecomesEmpty(): void
+    {
+        foreach (['not a date', '15/06/2024'] as $posted) {
+            $field = new Text('test');
+            $data = new FormData(['test' => $posted]);
+
+            $this->filter->execute($field, $data);
+
+            $this->assertSame('', $data->get('test'), $posted);
+        }
+    }
 }
