@@ -40,7 +40,8 @@ class Password extends InputField
 
     public function validate(FormData $data): bool
     {
-        if (false === $this->noCheck && !isset($this->rules['password'])) {
+        // no policy (setPw() never called, e.g. a login form): nothing to check against
+        if (false === $this->noCheck && '' !== $this->pattern && !isset($this->rules['password'])) {
             $rule = new \JDZ\Form\Rule\PasswordRule($this->errorMessage);
             $rule->setPattern($this->pattern);
             $this->addRule($rule);

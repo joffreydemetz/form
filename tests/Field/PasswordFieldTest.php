@@ -6,6 +6,7 @@ namespace JDZ\Form\Tests\Field;
 use PHPUnit\Framework\TestCase;
 use JDZ\Form\Field\Password;
 use JDZ\Form\FormData;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class PasswordFieldTest extends TestCase
 {
@@ -29,5 +30,37 @@ class PasswordFieldTest extends TestCase
 
         $result = $field->validate($data);
         $this->assertFalse($result);
+    }
+
+    public function testWithoutAPolicyAnyPasswordPasses(): void
+    {
+        // a login form: the password a user already has is not judged by a policy
+        $field = new Password('password');
+        $field->setValue('a');
+
+        $this->assertTrue($field->validate(new FormData(['password' => 'a'])));
+        $this->assertArrayNotHasKey('password', $field->rules);
+    }
+
+    public static function policyBreaches(): array
+    {
+        return [
+            'no uppercase'   => ['str0ng!pass'],
+            'no lowercase'   => ['STR0NG!PASS'],
+            'no digit'       => ['Strong!Pass'],
+            'no special'     => ['Str0ngPass1'],
+            'too short'      => ['St0!ng'],
+            'a space'        => ['Str0ng! Pass'],
+        ];
+    }
+
+    #[DataProvider('policyBreaches')]
+    public function testTheDefaultPolicyRejects(string $password): void
+    {
+        $field = new Password('password');
+        $field->setPw([]);
+        $field->setValue($password);
+
+        $this->assertFalse($field->validate(new FormData(['password' => $password])));
     }
 }

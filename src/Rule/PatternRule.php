@@ -16,7 +16,7 @@ use JDZ\Form\Rule;
 class PatternRule extends Rule
 {
     public string $name = 'pattern';
-    public string $pattern;
+    public string $pattern = '';
     public ?FormError $errorCode = FormError::PATTERN_MISMATCH;
 
     public function setPattern(string $pattern): static
@@ -27,6 +27,10 @@ class PatternRule extends Rule
 
     public function execute(FieldInterface $field, FormData $data): void
     {
+        if ('' === $this->pattern) {
+            throw new \LogicException(static::class . ' has no pattern: call setPattern()');
+        }
+
         if (false === $field->isEmpty()) {
             $value = $data->get($field->getName());
 

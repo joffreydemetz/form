@@ -28,4 +28,11 @@ class PatternRuleTest extends RuleTestCase
             'trailing letter' => ['12a'],
         ];
     }
+
+    public function testAPatternIsRequired(): void
+    {
+        $this->expectException(\LogicException::class);
+
+        $this->check(new PatternRule(), '123');
+    }
 }
