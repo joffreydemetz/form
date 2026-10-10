@@ -453,4 +453,48 @@ class SelectFieldTest extends TestCase
         $this->assertSame('France', $field->toStatic());
         $this->assertSame([true, false, false], array_column($field->toData()['options'], 'selected'));
     }
+
+    public function testALoneRealOptionOrOptgroupCounts(): void
+    {
+        $field = new Select('lang');
+        $field->setOptions([new SelectFieldOption('fr', 'French')]);
+        $this->assertTrue($field->hasOptions(), 'a lone non-numeric option is a real choice');
+
+        $field->setOptions([(new SelectFieldOptgroup('Europe'))->setOptions([new SelectFieldOption('fr', 'French')])]);
+        $this->assertTrue($field->hasOptions(), 'a lone optgroup holds choices');
+
+        $field->setOptions([new SelectFieldOption('', '- choose -')]);
+        $this->assertFalse($field->hasOptions(), 'a lone placeholder is no choice');
+    }
+
+    public function testAreDisabledReachesTheOptionsOfAGroup(): void
+    {
+        $field = new Select('lang');
+        $field->setOptions([
+            new SelectFieldOption('en', 'English'),
+            (new SelectFieldOptgroup('Europe'))->setOptions([new SelectFieldOption('fr', 'French'), new SelectFieldOption('de', 'German')]),
+        ]);
+
+        $field->areDisabled(['fr', 'en', '']);
+
+        $options = $field->toData()['options'];
+        $this->assertSame('disabled', $options[0]['attrs']['disabled'] ?? null);
+        $this->assertArrayNotHasKey('disabled', $options[1]['attrs'], 'the group itself stays enabled');
+        $this->assertSame('disabled', $options[1]['options'][0]['attrs']['disabled'] ?? null);
+        $this->assertArrayNotHasKey('disabled', $options[1]['options'][1]['attrs']);
+    }
+
+    public function testNiceSearchGivesEveryOptionItsDisplayText(): void
+    {
+        $field = new Select('lang');
+        $field->setOptions([
+            new SelectFieldOption('en', 'English'),
+            (new SelectFieldOptgroup('Europe'))->setOptions([new SelectFieldOption('fr', 'French')]),
+        ]);
+        $field->withNice(true);
+
+        $options = $field->toData()['options'];
+        $this->assertSame(['data-display' => 'English', 'value' => 'en'], $options[0]['attrs']);
+        $this->assertSame(['data-display' => 'French', 'value' => 'fr'], $options[1]['options'][0]['attrs']);
+    }
 }

@@ -67,4 +67,15 @@ class SelectFieldOptionTest extends TestCase
     {
         $this->assertSame($expected, $build()->toData());
     }
+
+    public function testClearingTheSearchableTextDropsItsDisplayAttribute(): void
+    {
+        $option = new SelectFieldOption('fr', 'France');
+        $option->setSearchable('Fr');
+        $option->toData();
+
+        $option->setSearchable('');
+
+        $this->assertSame(['value' => 'fr'], $option->toData()['attrs']);
+    }
 }

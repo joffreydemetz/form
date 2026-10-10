@@ -67,6 +67,8 @@ class SelectFieldOption extends Renderable
     {
         if ($this->searchable) {
             $this->addDataAttr('display', $this->searchable);
+        } else {
+            $this->removeDataAttr('display');
         }
 
         $attrs = parent::renderAttrs();

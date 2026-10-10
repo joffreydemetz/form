@@ -94,9 +94,14 @@ abstract class SelectField extends Field
 
     public function hasOptions(): bool
     {
-        // ignore if only empty option
-        if (1 === count($this->options) && 0 === intval($this->options[0]->value)) {
-            return false;
+        // a lone placeholder ('' or the legacy '0') is no choice; any other lone
+        // option, or a lone optgroup, is
+        if (1 === count($this->options)) {
+            $only = $this->options[0];
+
+            if ($only instanceof SelectFieldOption && in_array((string)$only->value, ['', '0'], true)) {
+                return false;
+            }
         }
 
         return count($this->options) > 0;
@@ -125,8 +130,12 @@ abstract class SelectField extends Field
 
     public function areDisabled(array $list): static
     {
+        $list = array_map('strval', $list);
+
         foreach ($this->options as $item) {
-            $item->withDisabled(in_array($item->value, $list));
+            foreach ($item instanceof SelectFieldOptgroup ? $item->options : [$item] as $option) {
+                $option->withDisabled(in_array((string)$option->value, $list, true));
+            }
         }
         return $this;
     }
@@ -215,7 +224,7 @@ abstract class SelectField extends Field
             }
 
             $item->withSelected($this->isSelected($item->value));
-            if (true === $this->niceSearch && null === $item->searchable && '' === $item->text) {
+            if (true === $this->niceSearch && null === $item->searchable && '' !== $item->text) {
                 $item->searchable = $item->text;
             }
 
