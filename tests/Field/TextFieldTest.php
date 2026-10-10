@@ -111,4 +111,13 @@ class TextFieldTest extends TestCase
 
         $this->assertCount(1, array_filter($field->rules, fn($rule) => $rule instanceof MaxlengthRule));
     }
+
+    public function testIsStaticEmptyWhenThereIsNothingToShow(): void
+    {
+        $field = new Text('name');
+        $this->assertTrue($field->isStaticEmpty());
+
+        $field->setValue('Jane');
+        $this->assertFalse($field->isStaticEmpty());
+    }
 }

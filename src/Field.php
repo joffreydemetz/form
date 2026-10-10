@@ -182,7 +182,7 @@ abstract class Field extends Element implements FieldInterface
 
     public function isStaticEmpty(): bool
     {
-        return '' !== $this->toStatic();
+        return '' === $this->toStatic();
     }
 
     public function isEmpty(): bool
