@@ -361,4 +361,14 @@ class CheckboxesRowTest extends TestCase
         $this->assertTrue($row->validate($checked));
         $this->assertSame([], $row->getErrors());
     }
+
+    public function testArrayNameSwitchedOffAfterTheItemsReachesThem(): void
+    {
+        $row = $this->colors();
+        $row->withArrayName(false);
+
+        $names = array_column(array_column($row->toData()['list'], 'attrs'), 'name');
+
+        $this->assertNotContains('colors[]', $names);
+    }
 }

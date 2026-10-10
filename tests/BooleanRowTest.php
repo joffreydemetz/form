@@ -79,4 +79,16 @@ class BooleanRowTest extends TestCase
         $this->assertSame('1', $data['list'][0]['attrs']['value']);
         $this->assertSame('0', $data['list'][1]['attrs']['value']);
     }
+
+    public function testARequiredBooleanAcceptsNo(): void
+    {
+        // "0" is the No answer, not a missing one
+        $row = new Boolean('ok');
+        $row->setLabelText('OK')->withRequired()->withReadonly()->withStatic();
+        $data = new FormData(['ok' => '0']);
+        $row->onFillValues($data);
+
+        $this->assertTrue($row->validate($data));
+        $this->assertSame('No', $row->toData()['staticValue']);
+    }
 }

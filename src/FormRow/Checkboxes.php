@@ -93,7 +93,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     public function areDisabled(array $list = []): static
     {
         foreach ($this->list as $item) {
-            $item->withDisabled(in_array($item->getValue(), $list));
+            $item->withDisabled(in_array((string)$item->getValue(), array_map('strval', $list), true));
         }
         return $this;
     }
@@ -124,7 +124,8 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     {
         $checked = $data->get($this->getName());
 
-        if (!$checked) {
+        // "0" is a value (a Boolean's No): only null, '' and [] mean nothing checked
+        if (null === $checked || '' === $checked || [] === $checked) {
             $checked = [];
         } elseif (!is_array($checked)) {
             $checked = explode(',', $checked);
@@ -137,7 +138,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         }
 
         foreach ($this->list as $item) {
-            $item->withChecked(in_array($item->getValue(), $this->checkedList));
+            $item->withChecked($this->isChecked($item->getValue()));
         }
     }
 
@@ -222,7 +223,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         $readable = [];
 
         foreach ($this->list as $item) {
-            if (in_array($item->getValue(), $this->checkedList)) {
+            if ($this->isChecked($item->getValue())) {
                 $readable[] = $item->label;
             }
         }
@@ -252,12 +253,19 @@ class Checkboxes extends FormRow implements CheckboxesInterface
 
     protected function bubbleFieldConfig(): void
     {
-        if (true === $this->arrayName && $this->list) {
-            foreach ($this->list as $item) {
-                if ($item instanceof Field) {
-                    $item->withArrayName();
-                }
+        // both ways: withArrayName(false) may come after the items were added
+        foreach ($this->list as $item) {
+            if ($item instanceof Field) {
+                $item->withArrayName($this->arrayName);
             }
         }
+    }
+
+    /**
+     * Exact match as strings, like SelectField: '1' is not '01'.
+     */
+    protected function isChecked(mixed $value): bool
+    {
+        return in_array((string)$value, array_map('strval', $this->checkedList), true);
     }
 }
