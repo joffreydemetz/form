@@ -547,4 +547,21 @@ class FormRowTest extends TestCase
         asort($positions);
         return $positions;
     }
+
+    public function testEachValidationReportsOnlyItsOwnErrors(): void
+    {
+        $row = new FormRow('name');
+        $row->withRequired()->setField(new Text('name'));
+
+        $empty = new FormData(['name' => '']);
+        $row->onFillValues($empty);
+        $this->assertFalse($row->validate($empty));
+        $this->assertFalse($row->validate($empty));
+        $this->assertCount(1, $row->getErrors());
+
+        $filled = new FormData(['name' => 'Ada']);
+        $row->onFillValues($filled);
+        $this->assertTrue($row->validate($filled));
+        $this->assertSame([], $row->getErrors());
+    }
 }

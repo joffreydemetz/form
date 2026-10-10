@@ -262,6 +262,9 @@ class FormRow extends Element implements FormRowInterface
 
     public function validate(FormData $data): bool
     {
+        // each validation starts clean, like Field::validate()
+        $this->errors = [];
+
         if ($this->field) {
             $this->bubbleFieldConfig();
 

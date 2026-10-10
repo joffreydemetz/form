@@ -153,6 +153,9 @@ class Form extends Element implements FormInterface
 
     public function validate(): void
     {
+        // each submit reports only its own errors
+        $this->errors = [];
+
         foreach ($this->fieldsets as $fieldset) {
             foreach ($fieldset->getFormRows() as $field) {
                 if (false === $field->validate($this->data)) {

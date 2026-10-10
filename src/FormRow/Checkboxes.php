@@ -143,6 +143,8 @@ class Checkboxes extends FormRow implements CheckboxesInterface
 
     public function validate(FormData $data): bool
     {
+        $this->errors = [];
+
         if (true === $this->required && !$this->checkedList) {
             $label = $this->labelText ? '<strong>' . $this->labelText . '</strong>: ' : '';
             $this->errors[] = new FormValidationError(

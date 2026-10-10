@@ -791,4 +791,23 @@ class FormTest extends TestCase
         $this->assertSame(['main'], array_keys($form->getFieldsets()));
         $this->assertSame('Anonymous', $form->getFormRow('name')->getField()->getValue());
     }
+
+    public function testEachSubmitReportsOnlyItsOwnErrors(): void
+    {
+        $form = $this->createForm('contact');
+        $form->makeFormFieldset('main');
+        $form->addFormRow($this->textRow('name', 'Name'))->withRequired();
+        $form->init(new FormData(['name' => '']));
+
+        $this->assertFalse($form->submit());
+        $this->assertCount(1, $form->getErrors());
+
+        $form->getData()->set('name', 'Ada');
+        $this->assertTrue($form->submit(), 'a fixed value passes');
+        $this->assertSame([], $form->getErrors());
+
+        $form->getData()->set('name', '');
+        $this->assertFalse($form->submit());
+        $this->assertCount(1, $form->getErrors(), 'one error, not the sum of every submit');
+    }
 }

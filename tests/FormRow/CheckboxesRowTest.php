@@ -344,4 +344,21 @@ class CheckboxesRowTest extends TestCase
             $data['list']
         );
     }
+
+    public function testEachValidationReportsOnlyItsOwnErrors(): void
+    {
+        $row = $this->colors();
+        $row->withRequired();
+
+        $empty = new FormData(['colors' => '']);
+        $row->onFillValues($empty);
+        $this->assertFalse($row->validate($empty));
+        $this->assertFalse($row->validate($empty));
+        $this->assertCount(1, $row->getErrors());
+
+        $checked = new FormData(['colors' => 'red']);
+        $row->onFillValues($checked);
+        $this->assertTrue($row->validate($checked));
+        $this->assertSame([], $row->getErrors());
+    }
 }
