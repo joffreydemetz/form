@@ -128,66 +128,75 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return $data;
     }
 
+    /**
+     * Put the listed rows first, in that order; the others follow in their
+     * current order. Every row is renumbered 1..n.
+     */
     public function setFormRowPositions(array $fieldNames): static
     {
-        $this->currentFieldPosition = 0;
+        $listed = [];
         foreach ($fieldNames as $name) {
-            $this->getFormRow($name)
-                ->setPosition(++$this->currentFieldPosition);
+            $listed[] = $this->getFormRow($name)->getName();
         }
+        $listed = array_values(array_unique($listed));
+
+        $this->renumber(array_merge($listed, array_values(array_diff($this->orderedNames(), $listed))));
+
         return $this;
     }
 
+    /**
+     * Move a row to 'first', 'last' or a final position (1-based; the direction
+     * is kept for compatibility, a number is where the row ends up). Every row
+     * is renumbered 1..n, so no two rows ever share a position.
+     */
     public function setFormRowPosition(string $positionFieldName, int|string $position, string $direction = 'before'): static
     {
-        $positionKeys = [];
-        foreach ($this->formRows as $field) {
-            $positionKeys[$field->getPosition()] = $field->getName();
-        }
-        ksort($positionKeys);
+        $moved = $this->getFormRow($positionFieldName)->getName();
+        $others = array_values(array_filter($this->orderedNames(), fn($name) => $name !== $moved));
 
         if ('first' === $position) {
-            $position = 1;
-            $direction = 'before';
+            $index = 0;
         } elseif ('last' === $position) {
-            $position = count($this->formRows);
-            $direction = 'after';
+            $index = count($others);
         } else {
-            $position = (int)$position;
+            $index = max(0, min(count($others), (int)$position - 1));
         }
 
-        $positionField = $this->getFormRow($positionFieldName);
-
-        $this->currentFieldPosition = 0;
-        foreach ($positionKeys as $name) {
-            $field = $this->getFormRow($name);
-
-            if ($field->getName() === $positionField->getName()) {
-                continue;
-            }
-
-            if ('before' === $direction && $this->currentFieldPosition + 1 === $position) {
-                $positionField->setPosition(++$this->currentFieldPosition);
-            }
-
-            $field->setPosition(++$this->currentFieldPosition);
-
-            if ('after' === $direction && $this->currentFieldPosition + 1 === $position) {
-                $positionField->setPosition(++$this->currentFieldPosition);
-            }
-        }
+        array_splice($others, $index, 0, [$moved]);
+        $this->renumber($others);
 
         return $this;
     }
 
     public function setFormRowPositionAfter(string $positionFieldName, string $offsetFieldName): static
     {
-        return $this->setFormRowPosition($positionFieldName, $this->getFormRow($offsetFieldName)->getPosition(), 'after');
+        return $this->moveNextTo($positionFieldName, $offsetFieldName, 1);
     }
 
     public function setFormRowPositionBefore(string $positionFieldName, string $offsetFieldName): static
     {
-        return $this->setFormRowPosition($positionFieldName, $this->getFormRow($offsetFieldName)->getPosition(), 'before');
+        return $this->moveNextTo($positionFieldName, $offsetFieldName, 0);
+    }
+
+    /**
+     * Splice a row right before (shift 0) or after (shift 1) another one, by name:
+     * numeric positions can't express it in both directions.
+     */
+    protected function moveNextTo(string $movedName, string $offsetName, int $shift): static
+    {
+        $moved = $this->getFormRow($movedName)->getName();
+        $offset = $this->getFormRow($offsetName)->getName();
+
+        if ($moved === $offset) {
+            return $this;
+        }
+
+        $others = array_values(array_filter($this->orderedNames(), fn($name) => $name !== $moved));
+        array_splice($others, array_search($offset, $others, true) + $shift, 0, [$moved]);
+        $this->renumber($others);
+
+        return $this;
     }
 
     protected function renderAttrs(): array
@@ -203,25 +212,40 @@ class FormFieldset extends Element implements FormFieldsetInterface
 
     protected function renderFields(): array
     {
-        $fields = [];
-        $fieldsNotPositioned = [];
-        foreach ($this->formRows as $field) {
-            if (0 === $field->getPosition()) {
-                $fieldsNotPositioned[] = $field;
-                continue;
-            }
-            $fields[$field->getPosition()] = $field;
-        }
-
-        ksort($fields);
-
-        $fields = array_merge(array_values($fields), array_values($fieldsNotPositioned));
-
         $namedFields = [];
-        foreach ($fields as $field) {
-            $namedFields[$field->getName()] = $field->toData();
+        foreach ($this->orderedNames() as $name) {
+            $namedFields[$name] = $this->formRows[$name]->toData();
         }
 
         return $namedFields;
+    }
+
+    /**
+     * Row names in display order: by position (ties keep their insertion order),
+     * rows without a position last.
+     */
+    protected function orderedNames(): array
+    {
+        $positioned = [];
+        $unpositioned = [];
+        foreach ($this->formRows as $name => $row) {
+            if (0 === $row->getPosition()) {
+                $unpositioned[] = $name;
+            } else {
+                $positioned[] = $name;
+            }
+        }
+
+        usort($positioned, fn($a, $b) => $this->formRows[$a]->getPosition() <=> $this->formRows[$b]->getPosition());
+
+        return array_merge($positioned, $unpositioned);
+    }
+
+    protected function renumber(array $names): void
+    {
+        $this->currentFieldPosition = 0;
+        foreach ($names as $name) {
+            $this->formRows[$name]->setPosition(++$this->currentFieldPosition);
+        }
     }
 }

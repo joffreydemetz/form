@@ -172,7 +172,7 @@ class FormRow extends Element implements FormRowInterface
     public function setFormRowPositionAfter(string $offsetFieldName): static
     {
         if ($this->fieldset) {
-            $this->setFormRowPosition($this->fieldset->getFormRow($offsetFieldName)->getPosition() + 1, 'after');
+            $this->fieldset->setFormRowPositionAfter($this->getName(), $offsetFieldName);
         }
         return $this;
     }
@@ -180,7 +180,7 @@ class FormRow extends Element implements FormRowInterface
     public function setFormRowPositionBefore(string $offsetFieldName): static
     {
         if ($this->fieldset) {
-            $this->setFormRowPosition($this->fieldset->getFormRow($offsetFieldName)->getPosition(), 'before');
+            $this->fieldset->setFormRowPositionBefore($this->getName(), $offsetFieldName);
         }
         return $this;
     }

@@ -571,4 +571,16 @@ class FormRowTest extends TestCase
 
         $this->assertSame($row, $row->setFormRowPosition('first'));
     }
+
+    public function testARowMovesAfterALaterRow(): void
+    {
+        $fieldset = new FormFieldset('main');
+        foreach (['a', 'b', 'c'] as $name) {
+            $fieldset->addFormRow(new FormRow($name));
+        }
+
+        $fieldset->getFormRow('a')->setFormRowPositionAfter('c');
+
+        $this->assertSame(['b', 'c', 'a'], array_keys($fieldset->toData()['fields']));
+    }
 }

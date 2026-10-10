@@ -287,4 +287,42 @@ class FormFieldsetTest extends TestCase
         $this->assertSame(['b' => 2, 'c' => 3, 'a' => 0], $this->renderedPositions($fieldset));
         $this->assertArrayNotHasKey('position', $fieldset->toData()['fields']['a']);
     }
+
+    public static function movesInEveryDirection(): iterable
+    {
+        // [operation, moved row, offset row or position, expected order]
+        yield 'after a later row'            => ['after', 'a', 'b', ['b' => 1, 'a' => 2, 'c' => 3, 'd' => 4]];
+        yield 'before a later row'           => ['before', 'a', 'c', ['b' => 1, 'a' => 2, 'c' => 3, 'd' => 4]];
+        yield 'after the last row'           => ['after', 'a', 'd', ['b' => 1, 'c' => 2, 'd' => 3, 'a' => 4]];
+        yield 'after an earlier row'         => ['after', 'd', 'a', ['a' => 1, 'd' => 2, 'b' => 3, 'c' => 4]];
+        yield 'after the row it follows'     => ['after', 'b', 'a', ['a' => 1, 'b' => 2, 'c' => 3, 'd' => 4]];
+        yield 'a number is the final position, moving down' => ['before', 'a', 3, ['b' => 1, 'c' => 2, 'a' => 3, 'd' => 4]];
+        yield 'a number is the final position, moving up'   => ['after', 'd', 1, ['d' => 1, 'a' => 2, 'b' => 3, 'c' => 4]];
+    }
+
+    #[DataProvider('movesInEveryDirection')]
+    public function testMovesInEveryDirection(string $direction, string $moved, string|int $target, array $expected): void
+    {
+        $fieldset = $this->createFieldset(['a', 'b', 'c', 'd']);
+
+        if (is_int($target)) {
+            $fieldset->setFormRowPosition($moved, $target, $direction);
+        } elseif ('after' === $direction) {
+            $fieldset->setFormRowPositionAfter($moved, $target);
+        } else {
+            $fieldset->setFormRowPositionBefore($moved, $target);
+        }
+
+        $this->assertSame($expected, $this->renderedPositions($fieldset));
+    }
+
+    public function testAPartialOrderPutsTheListedRowsFirstAndKeepsTheRest(): void
+    {
+        $fieldset = $this->createFieldset(['a', 'b', 'c', 'd']);
+
+        $fieldset->setFormRowPositions(['c', 'a']);
+        $fieldset->addFormRow(new FormRow('e'));
+
+        $this->assertSame(['c' => 1, 'a' => 2, 'b' => 3, 'd' => 4, 'e' => 5], $this->renderedPositions($fieldset));
+    }
 }
