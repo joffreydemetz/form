@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace JDZ\Form\Tests\Field;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use JDZ\Form\Field\Number;
 use JDZ\Form\FormData;
 
@@ -70,5 +71,141 @@ class NumberFieldTest extends TestCase
         $field->filter($data);
 
         $this->assertSame(25, $field->value);
+    }
+
+    public function testFloatModeStillDropsTheSign(): void
+    {
+        $field = new Number('price');
+        $field->init();
+        $field->withFloat();
+        $field->setValue('-2.5');
+        $this->assertSame(2.5, $field->value);
+    }
+
+    public function testSignedMinRaisesALowerNegativeValue(): void
+    {
+        $field = new Number('temperature');
+        $field->init();
+        $field->withUnsigned(false);
+        $field->setMin(-10);
+
+        $this->assertSame(-10, $field->setValue('-20')->value);
+        $this->assertSame(-5, $field->setValue('-5')->value);
+    }
+
+    public static function decimalModes(): array
+    {
+        return [
+            'decimal'     => [true, 3.75],
+            'not decimal' => [false, 3],
+        ];
+    }
+
+    #[DataProvider('decimalModes')]
+    public function testWithDecimalSwitchesInitToFloatValues(bool $decimal, int|float $expected): void
+    {
+        $field = new Number('price');
+        $field->withDecimal($decimal);
+        $field->init();
+
+        $field->setValue('3.75');
+
+        $this->assertSame($expected, $field->value);
+    }
+
+    public static function minsMadeUnsigned(): array
+    {
+        return [
+            'a negative min is raised to 0' => [-10, 0],
+            'a positive min is kept'        => [5, 5],
+        ];
+    }
+
+    #[DataProvider('minsMadeUnsigned')]
+    public function testWithUnsignedNeverKeepsANegativeMin(int $min, int $expected): void
+    {
+        $field = new Number('quantity');
+        $field->init();
+        $field->withUnsigned(false);
+        $field->setMin($min);
+
+        $field->withUnsigned();
+
+        $this->assertSame($expected, $field->toData()['attrs']['min']);
+    }
+
+    public static function submittedNumbers(): array
+    {
+        return [
+            'below min'       => [1, 3],
+            'above max'       => [20, 10],
+            'string above'    => ['20', 10],
+            'in range'        => [5, 5],
+            'on the boundary' => [10, 10],
+        ];
+    }
+
+    #[DataProvider('submittedNumbers')]
+    public function testValidateClampsTheSubmittedNumberIntoRange(int|string $submitted, int $expected): void
+    {
+        $field = new Number('quantity');
+        $field->init();
+        $field->setMin(3);
+        $field->setMax(10);
+        $data = new FormData(['quantity' => $submitted]);
+
+        $this->assertTrue($field->validate($data));
+        $this->assertSame($expected, $data->get('quantity'));
+    }
+
+    public function testValidateLeavesTheDataAloneWithoutBounds(): void
+    {
+        $field = new Number('quantity');
+        $field->init();
+        $data = new FormData(['quantity' => 999]);
+
+        $this->assertTrue($field->validate($data));
+        $this->assertSame(999, $data->get('quantity'));
+    }
+
+    public function testBoundsAndStepAreRendered(): void
+    {
+        $field = new Number('price');
+        $field->init();
+        $field->setMin(1)->setMax(100)->setStep('0.5');
+        $field->setValue('42');
+
+        $attrs = $field->toData()['attrs'];
+
+        $this->assertSame('number', $attrs['type']);
+        $this->assertSame('42', $attrs['value']);
+        $this->assertSame(1, $attrs['min']);
+        $this->assertSame(100, $attrs['max']);
+        $this->assertSame('0.5', $attrs['step']);
+    }
+
+    public function testZeroBoundsAndStepAreRendered(): void
+    {
+        $field = new Number('offset');
+        $field->init();
+        $field->setMin(0)->setMax(0)->setStep(0);
+
+        $attrs = $field->toData()['attrs'];
+
+        $this->assertSame(0, $attrs['min']);
+        $this->assertSame(0, $attrs['max']);
+        $this->assertSame(0, $attrs['step']);
+    }
+
+    public function testUnsetBoundsAndStepAreLeftOut(): void
+    {
+        $field = new Number('quantity');
+        $field->init();
+
+        $attrs = $field->toData()['attrs'];
+
+        $this->assertArrayNotHasKey('min', $attrs);
+        $this->assertArrayNotHasKey('max', $attrs);
+        $this->assertArrayNotHasKey('step', $attrs);
     }
 }
