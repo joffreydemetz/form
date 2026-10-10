@@ -13,7 +13,8 @@ class Tel extends InputField
 {
     public string $type = 'tel';
     public string $autocomplete = 'tel';
-    public string $pattern = '^[0-9\-\.]{7,15}?$';
+    // what TelFilter keeps and TelRule accepts: + and brackets too (international numbers)
+    public string $pattern = '^[0-9\+\.\-\(\)]{7,15}?$';
     public string $errorMessage = 'Invalid phone number';
     public int $maxlength = 15;
     
