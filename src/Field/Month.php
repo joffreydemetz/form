@@ -6,13 +6,24 @@ namespace JDZ\Form\Field;
 use JDZ\Form\Field\Date;
 
 /**
+ * An <input type="month">: the browser posts 2024-06, the value is stored as the
+ * month's first day (2024-06-01), a date like the other date fields.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Month extends Date
 {
     public string $type = 'month';
     public string $pattern = '[0-9]{4}-[0-9]{2}';
-
     protected string $formatOutput = 'Y-m';
     protected string $formatReadable = 'm/Y';
+
+    protected function sanitizeInputValueDate(?string $value): ?string
+    {
+        if ($value && preg_match('/^(\d{4})-(\d{2})$/', $value, $m)) {
+            $value = $m[1] . '-' . $m[2] . '-01';
+        }
+
+        return parent::sanitizeInputValueDate($value);
+    }
 }

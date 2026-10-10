@@ -5,6 +5,7 @@ namespace JDZ\Form\Tests\Field;
 
 use PHPUnit\Framework\TestCase;
 use JDZ\Form\Field\Week;
+use JDZ\Form\FormData;
 
 class WeekFieldTest extends TestCase
 {
@@ -23,5 +24,32 @@ class WeekFieldTest extends TestCase
 
         $this->assertSame('', $field->toStatic());
         $this->assertTrue($field->isStaticEmpty());
+    }
+
+    public function testTheBrowserWeekIsStoredAsItsMonday(): void
+    {
+        $field = new Week('w');
+        $field->setValue('2024-W24');
+
+        $this->assertSame('2024-06-10', $field->getValue());
+        $this->assertSame('2024-W24', $field->toData()['attrs']['value']);
+    }
+
+    public function testTheWeekBelongsToItsIsoYear(): void
+    {
+        // 30 December 2024 is in week 1 of 2025
+        $field = new Week('w');
+        $field->setValue('2024-12-30');
+
+        $this->assertSame('2025-W01', $field->toData()['attrs']['value']);
+        $this->assertSame('2025 W-01', $field->toStatic());
+    }
+
+    public function testAPostedWeekPassesValidation(): void
+    {
+        $field = new Week('w');
+        $field->setValue('2024-W24');
+
+        $this->assertTrue($field->validate(new FormData(['w' => '2024-W24'])));
     }
 }

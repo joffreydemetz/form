@@ -5,6 +5,7 @@ namespace JDZ\Form\Tests\Field;
 
 use PHPUnit\Framework\TestCase;
 use JDZ\Form\Field\Month;
+use JDZ\Form\FormData;
 
 class MonthFieldTest extends TestCase
 {
@@ -37,5 +38,22 @@ class MonthFieldTest extends TestCase
         $field->setValue('0000-00-00');
 
         $this->assertSame('', $field->toStatic());
+    }
+
+    public function testTheBrowserMonthIsStoredAsItsFirstDay(): void
+    {
+        $field = new Month('m');
+        $field->setValue('2024-06');
+
+        $this->assertSame('2024-06-01', $field->getValue());
+        $this->assertSame('2024-06', $field->toData()['attrs']['value']);
+    }
+
+    public function testAPostedMonthPassesValidation(): void
+    {
+        $field = new Month('m');
+        $field->setValue('2024-06');
+
+        $this->assertTrue($field->validate(new FormData(['m' => '2024-06'])));
     }
 }
