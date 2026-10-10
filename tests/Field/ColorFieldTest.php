@@ -35,4 +35,16 @@ class ColorFieldTest extends TestCase
         $result = $field->validate($data);
         $this->assertTrue($result);
     }
+
+    public function testAShorthandColorIsAccepted(): void
+    {
+        $field = new Color('color');
+        $field->init();
+        $data = new FormData(['color' => 'abc']);
+
+        $field->filter($data);
+
+        $this->assertTrue($field->validate($data));
+        $this->assertSame('#AABBCC', $field->getValue());
+    }
 }

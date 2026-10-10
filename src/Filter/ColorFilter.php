@@ -30,6 +30,11 @@ class ColorFilter extends Filter
             $value = '000000';
         }
 
+        // a color input's value is always #rrggbb: expand the shorthand (ABC -> AABBCC)
+        if (3 === strlen($value)) {
+            $value = $value[0] . $value[0] . $value[1] . $value[1] . $value[2] . $value[2];
+        }
+
         return '#' . $value;
     }
 }

@@ -34,7 +34,8 @@ class ColorFilterTest extends TestCase
 
         $this->filter->execute($field, $data);
 
-        $this->assertSame('#ABC', $data->get('test'));
+        // expanded: a color input's value is always #rrggbb
+        $this->assertSame('#AABBCC', $data->get('test'));
     }
 
     public function testDefaultsToBlackOnInvalid(): void
