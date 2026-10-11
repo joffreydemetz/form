@@ -27,24 +27,35 @@ class TimeFilterTest extends TestCase
         $this->assertSame('14:30', $data->get('test'));
     }
 
-    public function testInvalidHoursDefaultsToZero(): void
+    public function testHoursOutOfRangeAreNoTime(): void
     {
         $field = new Text('test');
         $data = new FormData(['test' => '25:30']);
 
         $this->filter->execute($field, $data);
 
-        $this->assertSame('00:30', $data->get('test'));
+        // D20: no time is NULL, it used to become 00:30
+        $this->assertNull($data->get('test'));
     }
 
-    public function testInvalidMinutesDefaultsToZero(): void
+    public function testMinutesOutOfRangeAreNoTime(): void
     {
         $field = new Text('test');
         $data = new FormData(['test' => '14:70']);
 
         $this->filter->execute($field, $data);
 
-        $this->assertSame('14:00', $data->get('test'));
+        $this->assertNull($data->get('test'));
+    }
+
+    public function testAnEmptyTimeIsNull(): void
+    {
+        $field = new Text('test');
+        $data = new FormData(['test' => '']);
+
+        $this->filter->execute($field, $data);
+
+        $this->assertNull($data->get('test'));
     }
 
     public function testMidnightTime(): void

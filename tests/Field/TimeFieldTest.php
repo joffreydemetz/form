@@ -6,6 +6,7 @@ namespace JDZ\Form\Tests\Field;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use JDZ\Form\Field\Time;
+use JDZ\Form\FormData;
 
 class TimeFieldTest extends TestCase
 {
@@ -15,9 +16,11 @@ class TimeFieldTest extends TestCase
             'hours and minutes'    => ['09:30', '09:30'],
             'the last minute'      => ['23:59', '23:59'],
             'seconds are dropped'  => ['09:30:45', '09:30'],
-            'hours out of range'   => ['25:30', '00:30'],
-            'minutes out of range' => ['12:75', '12:00'],
-            'both out of range'    => ['24:60', '00:00'],
+            'one-digit hour'       => ['9:05', '09:05'],
+            // D20: out of range is no time, it used to be clamped to a wrong one
+            'hours out of range'   => ['25:30', ''],
+            'minutes out of range' => ['12:75', ''],
+            'both out of range'    => ['24:60', ''],
         ];
     }
 
@@ -49,7 +52,8 @@ class TimeFieldTest extends TestCase
 
         $this->assertSame('time', $attrs['type']);
         $this->assertSame('08:00', $attrs['min']);
-        $this->assertSame('18:00', $attrs['max']);
+        // an unreadable bound is left out (D20), it used to be clamped to 18:00
+        $this->assertArrayNotHasKey('max', $attrs);
     }
 
     public function testUnsetBoundsAreLeftOut(): void
@@ -58,5 +62,67 @@ class TimeFieldTest extends TestCase
 
         $this->assertArrayNotHasKey('min', $attrs);
         $this->assertArrayNotHasKey('max', $attrs);
+    }
+
+    /**
+     * D20 (2026-10-10): an empty or unreadable time was stored as 00:00 — a
+     * real time. It is no time: null, rendered empty, NULL in the column.
+     */
+    public static function noTimes(): array
+    {
+        return [
+            'empty' => [''],
+            'null' => [null],
+            'blank' => ['  '],
+            'words' => ['midi'],
+            'hours out of range' => ['25:30'],
+            'minutes out of range' => ['12:75'],
+        ];
+    }
+
+    #[DataProvider('noTimes')]
+    public function testNoTimeIsNull(?string $value): void
+    {
+        $field = (new Time('opens'))->setValue($value);
+
+        $this->assertNull($field->getValue());
+        $this->assertSame('', $field->toData()['attrs']['value']);
+        $this->assertSame('', $field->toStatic());
+    }
+
+    #[DataProvider('noTimes')]
+    public function testAPostedNoTimeIsStoredAsNull(?string $posted): void
+    {
+        $field = new Time('opens');
+        $data = new FormData(['opens' => $posted]);
+
+        $field->filter($data);
+
+        $this->assertNull($data->get('opens'));
+        $this->assertNull($field->getValue());
+    }
+
+    public static function readTimes(): array
+    {
+        return [
+            'one-digit hour' => ['9:30', '09:30'],
+            'two digits' => ['09:30', '09:30'],
+            'seconds dropped' => ['09:30:45', '09:30'],
+            'from the column' => ['18:00:00', '18:00'],
+            'midnight' => ['00:00', '00:00'],
+        ];
+    }
+
+    #[DataProvider('readTimes')]
+    public function testATimeIsReadAsHoursAndMinutes(string $value, string $expected): void
+    {
+        $field = new Time('opens');
+        $data = new FormData(['opens' => $value]);
+
+        $field->filter($data);
+
+        $this->assertSame($expected, $data->get('opens'));
+        $this->assertSame($expected, $field->getValue());
+        $this->assertSame($expected, $field->toData()['attrs']['value']);
     }
 }

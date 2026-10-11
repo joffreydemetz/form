@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Field;
 
+use JDZ\Form\Filter\TimeFilter;
 use JDZ\Form\InputField;
 
 /**
@@ -25,6 +26,14 @@ class Time extends InputField
         );
     }
 
+    /**
+     * "HH:MM", or null when there is no readable time (D20).
+     */
+    public function setValue($value): static
+    {
+        return parent::setValue(TimeFilter::read(\is_string($value) ? $value : null));
+    }
+
     public function toStatic(): string
     {
         return $this->readableValue();
@@ -36,12 +45,12 @@ class Time extends InputField
 
         $attrs['value'] = $this->readableValue();
 
-        if ('' !== $this->min) {
-            $attrs['min'] = $this->cleanValue($this->min);
+        if (null !== ($min = TimeFilter::read($this->min))) {
+            $attrs['min'] = $min;
         }
 
-        if ('' !== $this->max) {
-            $attrs['max'] = $this->cleanValue($this->max);
+        if (null !== ($max = TimeFilter::read($this->max))) {
+            $attrs['max'] = $max;
         }
 
         return $attrs;
@@ -49,25 +58,6 @@ class Time extends InputField
 
     protected function readableValue(): string
     {
-        return $this->cleanValue((string)$this->value);
-    }
-
-    protected function cleanValue(string $value): string
-    {
-        $hours = '00';
-        $minutes = '00';
-
-        if ($value) {
-            if (preg_match("/^([0-9]{2}):([0-9]{2})(:[0-9]{2})?$/", $value, $m)) {
-                if (intval($m[1]) <= 23) {
-                    $hours = $m[1];
-                }
-                if (intval($m[2]) <= 59) {
-                    $minutes = $m[2];
-                }
-            }
-        }
-
-        return $hours . ':' . $minutes;
+        return TimeFilter::read($this->value) ?? '';
     }
 }

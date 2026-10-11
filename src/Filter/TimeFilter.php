@@ -14,20 +14,31 @@ class TimeFilter extends Filter
 
     public function clean($value): mixed
     {
-        $hours = '00';
-        $minutes = '00';
+        return self::read(parent::clean($value));
+    }
 
-        if ($value = parent::clean($value)) {
-            if (preg_match("/^([0-9]{2}):([0-9]{2})(:[0-9]{2})?$/", $value, $m)) {
-                if (intval($m[1]) <= 23) {
-                    $hours = $m[1];
-                }
-                if (intval($m[2]) <= 59) {
-                    $minutes = $m[2];
-                }
-            }
+    /**
+     * "HH:MM" from what a time input, a TIME column or a person hands over
+     * ("9:30", "09:30", "18:00:00"); null for nothing, or nothing readable
+     * ("", "midi", "25:30") — D20: no time is NULL, never 00:00.
+     */
+    public static function read(mixed $value): ?string
+    {
+        if (!\is_string($value)) {
+            return null;
         }
 
-        return $hours . ':' . $minutes;
+        if (1 !== \preg_match('/^([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?$/', \trim($value), $m)) {
+            return null;
+        }
+
+        $hours = (int)$m[1];
+        $minutes = (int)$m[2];
+
+        if ($hours > 23 || $minutes > 59) {
+            return null;
+        }
+
+        return \sprintf('%02d:%02d', $hours, $minutes);
     }
 }
