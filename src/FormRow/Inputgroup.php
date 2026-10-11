@@ -9,6 +9,7 @@ use JDZ\Form\Contract\InputgroupFormRowInterface;
 use JDZ\Form\FormButton;
 use JDZ\Form\FormData;
 use JDZ\Form\FormRow;
+use JDZ\Form\FormValidationError;
 use JDZ\Renderer\Span;
 
 class Inputgroup extends FormRow implements InputgroupFormRowInterface
@@ -44,12 +45,51 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
 
     public function onFillValues(FormData $data): void
     {
-        foreach ($this->parts as $part) {
-            if ($part instanceof FieldInterface) {
-                $value = $data->get($part->getName());
-                $part->setValue($value);
+        // each field part fills itself, like a plain field: its default applies
+        foreach ($this->fieldParts() as $part) {
+            $part->onFillValues($data);
+        }
+    }
+
+    public function filter(FormData $data): static
+    {
+        foreach ($this->fieldParts() as $part) {
+            $this->bubbleRowConfig($part);
+
+            $part->filter($data);
+        }
+
+        return $this;
+    }
+
+    public function validate(FormData $data): bool
+    {
+        // each validation starts clean, like FormRow::validate()
+        $this->errors = [];
+
+        $valid = true;
+        $label = $this->labelText ? '<strong>' . $this->labelText . '</strong>: ' : '';
+
+        foreach ($this->fieldParts() as $part) {
+            $this->bubbleRowConfig($part);
+
+            if (false === $part->validate($data)) {
+                $valid = false;
+
+                foreach ($part->errors as $error) {
+                    if ($error instanceof FormValidationError) {
+                        $this->errors[] = new FormValidationError(
+                            $error->code,
+                            $label . $error->message
+                        );
+                    } else {
+                        $this->errors[] = $label . $error;
+                    }
+                }
             }
         }
+
+        return $valid;
     }
 
     public function toData(): array
@@ -68,16 +108,34 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
         $parts = [];
         foreach ($this->parts as $part) {
             if ($part instanceof FieldInterface) {
-                if ('' !== $this->prefix) {
-                    $part->setPrefix($this->prefix);
-                }
-                if (true === $this->required) {
-                    $part->withRequired();
-                }
+                $this->bubbleRowConfig($part);
             }
             $parts[] = $part->toData();
         }
 
         return $parts;
+    }
+
+    /**
+     * The fields among the parts: spans and buttons are neither filled, filtered nor validated.
+     *
+     * @return FieldInterface[]
+     */
+    private function fieldParts(): array
+    {
+        return array_filter($this->parts, static fn ($part): bool => $part instanceof FieldInterface);
+    }
+
+    /**
+     * The row's prefix and required flag reach every field part, for rendering as for filter / validate.
+     */
+    private function bubbleRowConfig(FieldInterface $part): void
+    {
+        if ('' !== $this->prefix) {
+            $part->setPrefix($this->prefix);
+        }
+        if (true === $this->required) {
+            $part->withRequired();
+        }
     }
 }
