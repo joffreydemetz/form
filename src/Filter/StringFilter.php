@@ -41,10 +41,17 @@ class StringFilter extends Filter
         try {
             $doc = new \DOMDocument('1.0', 'UTF-8');
             $doc->preserveWhiteSpace = false;
-            $doc->loadHtml($value);
 
+            // a bare "&" or "<" in plain text is not worth a PHP warning per save
+            $useInternal = \libxml_use_internal_errors(true);
+            $doc->loadHtml($value);
+            \libxml_clear_errors();
+            \libxml_use_internal_errors($useInternal);
+
+            // getElementsByTagName() is a LIVE list: walk it backwards, so a
+            // removal never shifts the items still to visit
             $els = $doc->getElementsByTagName('script');
-            for ($i = 0, $n = $els->length; $i < $n; $i++) {
+            for ($i = $els->length - 1; $i >= 0; $i--) {
                 $els->item($i)->parentNode->removeChild($els->item($i));
             }
 
