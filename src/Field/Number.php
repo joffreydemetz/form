@@ -97,6 +97,11 @@ class Number extends InputField
 
     public function setValue($value): static
     {
+        // an empty submission is no number: 0 would pass a required check (D19)
+        if (null === $value || (\is_string($value) && '' === \trim($value))) {
+            return parent::setValue(null);
+        }
+
         if (true === $this->float) {
             $value = (float)$value;
         } else {
@@ -120,12 +125,17 @@ class Number extends InputField
 
     public function validate(FormData $data): bool
     {
-        if (null !== $this->min && $data->get($this->name) < $this->min) {
-            $data->set($this->name, $this->min);
-        }
+        $submitted = $data->get($this->name);
 
-        if (null !== $this->max && $data->get($this->name) > $this->max) {
-            $data->set($this->name, $this->max);
+        // the bounds clamp a number, not the absence of one
+        if (null !== $submitted && '' !== $submitted) {
+            if (null !== $this->min && $submitted < $this->min) {
+                $data->set($this->name, $this->min);
+            }
+
+            if (null !== $this->max && $submitted > $this->max) {
+                $data->set($this->name, $this->max);
+            }
         }
 
         return parent::validate($data);

@@ -208,4 +208,62 @@ class NumberFieldTest extends TestCase
         $this->assertArrayNotHasKey('max', $attrs);
         $this->assertArrayNotHasKey('step', $attrs);
     }
+
+    /**
+     * D19 (2026-10-10): setValue('') stored 0, so a required Number left empty
+     * passed (0 is a value). An empty submission is no number; 0 still is one.
+     */
+    public static function emptyNumbers(): array
+    {
+        return [
+            'empty string' => [''],
+            'null' => [null],
+            'blank' => ['   '],
+        ];
+    }
+
+    #[DataProvider('emptyNumbers')]
+    public function testAnEmptyValueStaysEmpty(?string $value): void
+    {
+        $field = new Number('n');
+
+        $this->assertNull($field->setValue($value)->getValue());
+        $this->assertTrue($field->isEmpty());
+    }
+
+    #[DataProvider('emptyNumbers')]
+    public function testARequiredNumberLeftEmptyFails(?string $posted): void
+    {
+        $field = (new Number('n'))->withRequired();
+        $data = new FormData(['n' => $posted]);
+
+        $field->filter($data);
+
+        $this->assertNull($data->get('n'));
+        $this->assertFalse($field->validate($data));
+        $this->assertNotEmpty($field->errors);
+    }
+
+    public function testZeroIsAValue(): void
+    {
+        $field = (new Number('n'))->withRequired();
+        $data = new FormData(['n' => '0']);
+
+        $field->filter($data);
+
+        $this->assertSame(0, $data->get('n'));
+        $this->assertSame(0, $field->getValue());
+        $this->assertTrue($field->validate($data));
+    }
+
+    public function testAnOptionalNumberLeftEmptyPassesAndStaysEmpty(): void
+    {
+        $field = (new Number('n'))->setMin(5);
+        $data = new FormData(['n' => '']);
+
+        $field->filter($data);
+
+        $this->assertTrue($field->validate($data));
+        $this->assertNull($data->get('n'), 'the min only clamps a number, not the absence of one');
+    }
 }
