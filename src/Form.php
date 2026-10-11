@@ -438,6 +438,9 @@ class Form extends Element implements FormInterface
         $data = parent::toData();
 
         $data['name'] = $this->getName();
+        $data['prefix'] = $this->prefix;
+        $data['csrf'] = $this->csrf;
+        $data['captcha'] = $this->captcha;
 
         if ($this->fieldsets) {
             $data['fieldsets'] = $this->renderFieldsets();
@@ -516,27 +519,28 @@ class Form extends Element implements FormInterface
         return $attrs;
     }
 
+    /**
+     * Keyed by name: the positioned fieldsets first, by position (ties in their
+     * current order), then the others in their current order. Each fieldset is
+     * built once (it used to be built twice and its position ignored).
+     */
     protected function renderFieldsets(): array
     {
+        $order = [];
+        $index = 0;
+        foreach ($this->fieldsets as $name => $fieldset) {
+            $position = $fieldset->getPosition();
+            $order[$name] = [0 === $position ? \PHP_INT_MAX : $position, $index++];
+        }
+
+        uasort($order, static fn(array $a, array $b): int => $a <=> $b);
+
         $fieldsets = [];
-        $fieldsetsNotPositioned = [];
-        foreach ($this->fieldsets as $fieldset) {
-            if (0 === $fieldset->getPosition()) {
-                $fieldsetsNotPositioned[] = $fieldset->toData();
-                continue;
-            }
-            $fieldsets[$fieldset->getPosition()] = $fieldset->toData();
+        foreach (array_keys($order) as $name) {
+            $fieldsets[$this->fieldsets[$name]->getName()] = $this->fieldsets[$name]->toData();
         }
 
-        ksort($fieldsets);
-
-        $fieldsets = array_merge(array_values($fieldsets), array_values($fieldsetsNotPositioned));
-
-        $namedFieldsets = [];
-        foreach ($this->fieldsets as $fieldset) {
-            $namedFieldsets[$fieldset->getName()] = $fieldset->toData();
-        }
-        return $namedFieldsets;
+        return $fieldsets;
     }
 
     protected function renderFields(): array

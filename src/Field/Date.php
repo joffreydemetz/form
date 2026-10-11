@@ -74,8 +74,11 @@ class Date extends InputField
             }
         } else {
             if (!isset($this->rules['date'])) {
+                // the rule reads the data, which holds the STORED format (a month
+                // is "2024-06-01", a week its monday): the input's HTML pattern
+                // described what the browser posts, and was not anchored
                 $rule = new \JDZ\Form\Rule\DateRule($this->errorMessage);
-                $rule->setPattern(str_replace('T', '\s+', $this->pattern));
+                $rule->setPattern($this->storedPattern());
                 $this->addRule($rule);
             }
         }
@@ -103,6 +106,21 @@ class Date extends InputField
         }
 
         return $attrs;
+    }
+
+    /**
+     * An anchored regex of formatInput ("Y-m-d H:i:s" -> ^[0-9]{4}-[0-9]{2}-…$).
+     */
+    protected function storedPattern(): string
+    {
+        $tokens = ['Y' => '[0-9]{4}', 'm' => '[0-9]{2}', 'd' => '[0-9]{2}', 'H' => '[0-9]{2}', 'i' => '[0-9]{2}', 's' => '[0-9]{2}'];
+        $pattern = '';
+
+        foreach (str_split($this->formatInput) as $char) {
+            $pattern .= $tokens[$char] ?? preg_quote($char, '/');
+        }
+
+        return '^' . $pattern . '$';
     }
 
     protected function sanitizeInputValueDate(?string $value): ?string

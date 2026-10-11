@@ -44,6 +44,23 @@ abstract class Field extends Element implements FieldInterface
         $this->addFilter(new StringFilter());
     }
 
+    /**
+     * A clone is an independent copy of the field: same settings and value,
+     * its own filters and rules (D22-7; the subclasses used to reset state).
+     */
+    public function __clone()
+    {
+        parent::__clone();
+
+        foreach ($this->filters as $name => $filter) {
+            $this->filters[$name] = clone $filter;
+        }
+
+        foreach ($this->rules as $name => $rule) {
+            $this->rules[$name] = clone $rule;
+        }
+    }
+
     public function getValue(): mixed
     {
         return $this->value;

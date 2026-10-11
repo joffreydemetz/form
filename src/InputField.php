@@ -27,15 +27,6 @@ abstract class InputField extends Field
     protected bool $truncatesToMaxlength = true;
     protected string $renderer = 'input';
 
-    public function __clone()
-    {
-        $this->placeholder = '';
-        $this->pattern = '';
-        $this->position = 0;
-        $this->value = null;
-        $this->default = '';
-    }
-
     public function setPlaceholder(string $placeholder): static
     {
         $this->placeholder = $placeholder;

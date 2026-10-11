@@ -51,9 +51,12 @@ class MonthFieldTest extends TestCase
 
     public function testAPostedMonthPassesValidation(): void
     {
+        // the Form path: filter() stores the month as its first day, then validate()
         $field = new Month('m');
-        $field->setValue('2024-06');
+        $data = new FormData(['m' => '2024-06']);
+        $field->filter($data);
 
-        $this->assertTrue($field->validate(new FormData(['m' => '2024-06'])));
+        $this->assertSame('2024-06-01', $data->get('m'));
+        $this->assertTrue($field->validate($data));
     }
 }

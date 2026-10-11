@@ -248,7 +248,10 @@ class FormRow extends Element implements FormRowInterface
 
     public function onPrepare(): bool
     {
-        $this->static = true === $this->disabled || ($this->field && true === $this->field->disabled);
+        // a row made static on purpose (withStatic()) stays static
+        $this->static = true === $this->static
+            || true === $this->disabled
+            || ($this->field && true === $this->field->disabled);
         return true;
     }
 

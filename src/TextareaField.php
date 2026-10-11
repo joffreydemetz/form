@@ -19,14 +19,6 @@ abstract class TextareaField extends Field
     public int $cols = 0;
     public int $rows = 0;
 
-    public function __clone()
-    {
-        $this->placeholder = '';
-        $this->maxlength = 0;
-        $this->cols = 0;
-        $this->rows = 0;
-    }
-
     public function setPlaceholder(string $placeholder): static
     {
         $this->placeholder = $placeholder;
@@ -67,6 +59,19 @@ abstract class TextareaField extends Field
             $value = $this->placeholder;
         }
         return $value;
+    }
+
+    /**
+     * Server side, an over-long content is cut to maxlength (MaxlengthRule),
+     * like an input's value.
+     */
+    public function validate(\JDZ\Form\FormData $data): bool
+    {
+        if ($this->maxlength > 0 && !isset($this->rules['maxlength'])) {
+            $this->rules = ['maxlength' => new \JDZ\Form\Rule\MaxlengthRule('This field exceeds the allowed length')] + $this->rules;
+        }
+
+        return parent::validate($data);
     }
 
     protected function renderAttrs(): array

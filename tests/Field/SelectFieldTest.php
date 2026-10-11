@@ -384,22 +384,27 @@ class SelectFieldTest extends TestCase
         $this->assertSame($expected, $field->hasOptions());
     }
 
-    public function testCloneStartsWithoutOptionsSelectionOrWidgetConfig(): void
+    /**
+     * D22-7 (1.2.0): a clone keeps options, selection and widget config — it
+     * used to start empty — and owns its option objects.
+     */
+    public function testACloneKeepsItsOptionsAndConfigAndOwnsThem(): void
     {
         $field = self::countries();
         $field->withMultiple()->withDisabledAtTheEnd()->withNice(true, 'Pick', 'Find')->setSize(3);
         $field->setValue('fr,us');
 
         $copy = clone $field;
-        $copy->uid = 'copy-id';
-        $data = $copy->toData();
 
-        $this->assertSame(['id' => 'copy-id', 'name' => 'country'], $data['attrs']);
-        $this->assertSame([], $data['selected']);
-        $this->assertSame([], $data['options']);
-        // the original keeps its own configuration
-        $this->assertSame('France, United States', $field->toStatic());
-        $this->assertSame('multiple', $field->toData()['attrs']['multiple']);
+        $this->assertSame($field->toData()['options'], $copy->toData()['options']);
+        $this->assertSame('France, United States', $copy->toStatic());
+        $this->assertSame('multiple', $copy->toData()['attrs']['multiple']);
+
+        foreach ($copy->options as $k => $option) {
+            if (\is_object($option)) {
+                $this->assertNotSame($field->options[$k], $option, 'its own option objects');
+            }
+        }
     }
 
     private static function yesNo(): Select

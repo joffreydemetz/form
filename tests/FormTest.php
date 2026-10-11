@@ -132,8 +132,9 @@ class FormTest extends TestCase
         $form = $this->createForm('contact');
         $configure($form);
 
+        // D22-3 (1.2.0): prefix, csrf and captcha are part of the form data
         $this->assertSame(
-            ['renderer' => 'form', 'attrs' => $expectedAttrs, 'name' => 'contact'],
+            ['renderer' => 'form', 'attrs' => $expectedAttrs, 'name' => 'contact', 'prefix' => '', 'csrf' => false, 'captcha' => false],
             $form->toData()
         );
     }

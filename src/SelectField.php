@@ -28,15 +28,13 @@ abstract class SelectField extends Field
 
     public function __clone()
     {
-        $this->multiple = false;
-        $this->disabledAtTheEnd = false;
-        $this->size = 0;
-        $this->options = [];
-        $this->selected = [];
-        $this->nice = false;
-        $this->niceSearch = false;
-        $this->nicePlaceholder = '';
-        $this->niceSearchPlaceholder = '';
+        parent::__clone();
+
+        foreach ($this->options as $k => $option) {
+            if (\is_object($option)) {
+                $this->options[$k] = clone $option;
+            }
+        }
     }
 
     public function setValue($value): static

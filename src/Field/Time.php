@@ -34,6 +34,15 @@ class Time extends InputField
         return parent::setValue(TimeFilter::read(\is_string($value) ? $value : null));
     }
 
+    public function validate(\JDZ\Form\FormData $data): bool
+    {
+        if (!isset($this->rules['time'])) {
+            $this->addRule(new \JDZ\Form\Rule\TimeRule());
+        }
+
+        return parent::validate($data);
+    }
+
     public function toStatic(): string
     {
         return $this->readableValue();

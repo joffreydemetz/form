@@ -47,9 +47,12 @@ class WeekFieldTest extends TestCase
 
     public function testAPostedWeekPassesValidation(): void
     {
+        // the Form path: filter() stores the week as its monday, then validate()
         $field = new Week('w');
-        $field->setValue('2024-W24');
+        $data = new FormData(['w' => '2024-W24']);
+        $field->filter($data);
 
-        $this->assertTrue($field->validate(new FormData(['w' => '2024-W24'])));
+        $this->assertSame('2024-06-10', $data->get('w'));
+        $this->assertTrue($field->validate($data));
     }
 }

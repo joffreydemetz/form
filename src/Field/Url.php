@@ -23,4 +23,13 @@ class Url extends InputField
             new \JDZ\Form\Filter\UrlFilter()
         );
     }
+
+    public function validate(\JDZ\Form\FormData $data): bool
+    {
+        if (!isset($this->rules['url'])) {
+            $this->addRule(new \JDZ\Form\Rule\UrlRule($this->errorMessage));
+        }
+
+        return parent::validate($data);
+    }
 }

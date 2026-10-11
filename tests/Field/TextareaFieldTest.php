@@ -127,7 +127,10 @@ class TextareaFieldTest extends TestCase
         $this->assertSame('Nothing written yet', $data['staticValue']);
     }
 
-    public function testCloneDropsPlaceholderAndSizing(): void
+    /**
+     * D22-7 (1.2.0): a clone keeps placeholder and sizing — it used to drop them.
+     */
+    public function testACloneKeepsPlaceholderAndSizing(): void
     {
         $field = new Textarea('message');
         $field->uid = 'message-id';
@@ -136,10 +139,9 @@ class TextareaFieldTest extends TestCase
         $copy = clone $field;
         $copy->uid = 'copy-id';
 
-        $this->assertSame(['id' => 'copy-id', 'name' => 'message'], $copy->toData()['attrs']);
         $this->assertSame(
-            ['id' => 'message-id', 'name' => 'message', 'placeholder' => 'Your message', 'cols' => 40, 'rows' => 6, 'maxlength' => 2000],
-            $field->toData()['attrs']
+            ['id' => 'copy-id', 'name' => 'message', 'placeholder' => 'Your message', 'cols' => 40, 'rows' => 6, 'maxlength' => 2000],
+            $copy->toData()['attrs']
         );
     }
 }

@@ -36,6 +36,11 @@ class Filter
         $data->set($field->getName(), $value);
     }
 
+    public function __clone()
+    {
+        $this->config = clone $this->config;
+    }
+
     public function setName(string $name): static
     {
         $this->name = $name;

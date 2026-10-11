@@ -314,7 +314,12 @@ class FieldTest extends TestCase
         $this->assertSame('Jane', $data['value']);
     }
 
-    public function testACloneStartsWithoutTheInstanceState(): void
+    /**
+     * D22-7 (1.2.0): a clone is an independent copy — it used to start without
+     * placeholder, pattern, value and default. Only the position resets (the
+     * copy is placed anew, Element::__clone()).
+     */
+    public function testACloneKeepsTheInstanceState(): void
     {
         $field = new Text('name');
         $field->setPlaceholder('Your name')->setPattern('[a-z]+')->setPosition(4);
@@ -322,13 +327,13 @@ class FieldTest extends TestCase
         $field->setValue('Jane');
 
         $copy = clone $field;
+        $copy->setValue('John');
 
-        $this->assertSame('', $copy->placeholder);
-        $this->assertSame('', $copy->pattern);
+        $this->assertSame('Your name', $copy->placeholder);
+        $this->assertSame('[a-z]+', $copy->pattern);
         $this->assertSame(0, $copy->getPosition());
-        $this->assertNull($copy->value);
-        $this->assertSame('', $copy->default);
-        $this->assertSame('Jane', $field->value, 'the original keeps its state');
+        $this->assertSame('Anonymous', $copy->default);
+        $this->assertSame('Jane', $field->value, 'the original keeps its own value');
     }
 
     public function testARequiredFieldWithoutAnyValueFails(): void
