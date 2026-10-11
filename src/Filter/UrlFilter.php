@@ -10,11 +10,16 @@ use JDZ\Form\Filter;
  */
 class UrlFilter extends Filter
 {
-    // public string $type = 'url';
+    public string $name = 'url';
 
     public function clean($value): mixed
     {
         $value = parent::clean($value);
+
+        // a link inside the site ("/contact", "?page=2", "#tarifs") needs no scheme
+        if (\is_string($value) && 1 === \preg_match('~^(/(?!/)|\?|#)~', $value)) {
+            return $value;
+        }
 
         if ('' !== $value) {
             $urlParts = \parse_url($value);

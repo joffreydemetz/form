@@ -10,7 +10,7 @@ use JDZ\Form\Filter;
  */
 class TelFilter extends Filter
 {
-    // public string $type = 'tel';
+    public string $name = 'tel';
 
     public function clean($value): mixed
     {

@@ -10,7 +10,7 @@ use JDZ\Form\Filter;
  */
 class TimeFilter extends Filter
 {
-    // public string $type = 'time';
+    public string $name = 'time';
 
     public function clean($value): mixed
     {

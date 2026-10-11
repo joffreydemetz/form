@@ -196,8 +196,10 @@ abstract class Field extends Element implements FieldInterface
 
     public function filter(FormData $data): static
     {
+        // no filter set by hand: the field's own (init() adds the StringFilter
+        // and the type's filter — the sites never call init() themselves)
         if (empty($this->filters)) {
-            $this->addFilter(new StringFilter());
+            $this->init();
         }
 
         if (true === $this->disabled) {

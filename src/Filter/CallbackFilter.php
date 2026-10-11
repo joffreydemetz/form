@@ -13,7 +13,14 @@ use JDZ\Form\FormData;
  */
 class CallbackFilter extends StringFilter
 {
-    // public string $name = 'callback';
+    public function __construct(array $config = [])
+    {
+        parent::__construct($config);
+
+        // one name per instance: a field keeps one filter per name, and several
+        // callbacks may sit on one field
+        $this->name = 'callback#' . \spl_object_id($this);
+    }
 
     public function execute(FieldInterface $field, FormData $data): void
     {

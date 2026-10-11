@@ -10,11 +10,16 @@ use JDZ\Form\Filter;
  */
 class ColorFilter extends Filter
 {
-    // public string $type = 'color';
+    public string $name = 'color';
 
     public function clean($value): mixed
     {
         $value = parent::clean($value);
+
+        // no colour given is no colour (it used to become #000000)
+        if (null === $value || '' === $value) {
+            return '';
+        }
 
         if ('' !== $value) {
             $value = strip_tags($value);

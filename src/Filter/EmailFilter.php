@@ -10,7 +10,7 @@ use JDZ\Form\Filter\StringFilter;
  */
 class EmailFilter extends StringFilter
 {
-    // public string $type = 'email';
+    public string $name = 'email';
 
     public function clean($value): mixed
     {

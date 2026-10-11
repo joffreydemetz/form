@@ -10,7 +10,7 @@ use JDZ\Form\Filter;
  */
 class IntFilter extends Filter
 {
-    // public string $name = 'int';
+    public string $name = 'int';
 
     public function __construct(array $config = [])
     {
@@ -37,6 +37,11 @@ class IntFilter extends Filter
     protected function clean($value): mixed
     {
         $value = parent::clean($value);
+
+        // an empty submission is no number (D19: a required Number must see it empty)
+        if (null === $value || '' === $value) {
+            return null;
+        }
 
         if ($this->config->getBool('float')) {
             $value = (float) $value;

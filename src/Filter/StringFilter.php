@@ -10,7 +10,7 @@ use JDZ\Form\Filter;
  */
 class StringFilter extends Filter
 {
-    // public string $name = 'string';
+    public string $name = 'string';
 
     public function __construct(array $config = [])
     {

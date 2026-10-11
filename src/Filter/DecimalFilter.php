@@ -10,7 +10,7 @@ use JDZ\Form\Filter\IntFilter;
  */
 class DecimalFilter extends IntFilter
 {
-    // public string $name = 'decimal';
+    public string $name = 'decimal';
 
     public function __construct(array $config = [])
     {
@@ -25,6 +25,10 @@ class DecimalFilter extends IntFilter
     protected function clean($value): mixed
     {
         $value = parent::clean($value);
+
+        if (null === $value) {
+            return null;
+        }
 
         $value = number_format($value, $this->config->getInt('decimals'), '.', '');
 

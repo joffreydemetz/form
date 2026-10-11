@@ -36,7 +36,10 @@ class Number extends InputField
             );
         } else {
             $this->addFilter(
-                new \JDZ\Form\Filter\IntFilter()
+                new \JDZ\Form\Filter\IntFilter([
+                    'unsigned' => $this->unsigned,
+                    'float' => $this->float,
+                ])
             );
         }
     }
@@ -49,7 +52,7 @@ class Number extends InputField
             $this->min = 0;
         }
 
-        if ($filter = $this->getFilter('int')) {
+        if ($filter = $this->numberFilter()) {
             $filter->config->set('unsigned', $this->unsigned);
         }
 
@@ -60,7 +63,7 @@ class Number extends InputField
     {
         $this->float = $float;
 
-        if ($filter = $this->getFilter('int')) {
+        if ($filter = $this->numberFilter()) {
             $filter->config->set('float', $this->float);
         }
 
@@ -145,5 +148,13 @@ class Number extends InputField
         }
 
         return $attrs;
+    }
+
+    /**
+     * The int filter, or the decimal one of a decimal field (it extends IntFilter).
+     */
+    protected function numberFilter(): ?\JDZ\Form\Filter
+    {
+        return $this->getFilter('int') ?? $this->getFilter('decimal');
     }
 }
