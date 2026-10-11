@@ -255,6 +255,11 @@ abstract class Field extends Element implements FieldInterface
         $this->setValue($value);
     }
 
+    /**
+     * The field as the renderer consumes it. Every value in here is RAW —
+     * value, content, placeholder, pattern, attributes: the renderer escapes
+     * each once (D18, 1.2.0; InputField used to escape the value itself).
+     */
     public function toData(): array
     {
         $data = parent::toData();

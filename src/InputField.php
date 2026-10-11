@@ -77,7 +77,8 @@ abstract class InputField extends Field
         $attrs = parent::renderAttrs();
 
         $attrs['type'] = $this->type;
-        $attrs['value'] = (null !== $this->value && '' !== (string)$this->value) ? \htmlspecialchars((string)$this->value, \ENT_COMPAT, 'UTF-8') : '';
+        // raw: the renderer escapes every attribute, once (D18)
+        $attrs['value'] = (null !== $this->value) ? (string)$this->value : '';
 
         if ('' !== $this->placeholder) {
             $attrs['placeholder'] = $this->placeholder;
