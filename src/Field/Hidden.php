@@ -6,12 +6,20 @@ namespace JDZ\Form\Field;
 use JDZ\Form\InputField;
 
 /**
+ * An <input type="hidden">.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Hidden extends InputField
 {
     public string $type = 'hidden';
 
+    /**
+     * {@inheritDoc}
+     *
+     * Clears the placeholder, pattern, autocomplete, maxlength, required and readonly
+     * flags (for good: the field keeps them cleared), and adds `hidden`.
+     */
     public function toData(): array
     {
         $this->placeholder = '';

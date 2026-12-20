@@ -18,7 +18,7 @@ use JDZ\Renderer\Span;
 
 class InputgroupRowTest extends TestCase
 {
-    public function testPartsAreKeyedByExplicitUidThenNameThenObjectHash(): void
+    public function testPartsAreKeyedByExplicitUidThenNameThenObjectId(): void
     {
         $amount = $this->textField('amount');
         $go = new FormButton('go');
@@ -28,8 +28,9 @@ class InputgroupRowTest extends TestCase
 
         $row->addPart($amount)->addPart($go)->addPart($euro)->addPart($cta, 'submit');
 
-        $this->assertSame(['amount', 'go', spl_object_hash($euro), 'submit'], array_keys($row->parts));
-        $this->assertSame($euro, $row->getPart(spl_object_hash($euro)));
+        // PHP 8.6 deprecates spl_object_hash(): a nameless part is keyed by its object id
+        $this->assertSame(['amount', 'go', 'part-' . spl_object_id($euro), 'submit'], array_keys($row->parts));
+        $this->assertSame($euro, $row->getPart('part-' . spl_object_id($euro)));
         $this->assertSame($cta, $row->getPart('submit'));
         $this->assertFalse($row->hasPart('cta'));
     }

@@ -42,4 +42,17 @@ class DecimalFilterTest extends TestCase
 
         $this->assertSame('5.00', $data->get('test'));
     }
+
+    public function testANegativeDecimalCountMeansNoDecimal(): void
+    {
+        // number_format() rounds left of the point for a negative count since PHP 8.3:
+        // the count is clamped to 0, the PHP 8.2 result, on every version
+        $filter = new DecimalFilter(['decimals' => -1]);
+        $field = new Text('test');
+        $data = new FormData(['test' => '1234.5']);
+
+        $filter->execute($field, $data);
+
+        $this->assertSame('1235', $data->get('test'));
+    }
 }

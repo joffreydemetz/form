@@ -6,6 +6,9 @@ namespace JDZ\Form\Field;
 use JDZ\Form\InputField;
 
 /**
+ * An <input type="url">: an absolute http(s) URL or a link inside the site.
+ * Cleaned by UrlFilter, checked by UrlRule.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Url extends InputField
@@ -15,6 +18,11 @@ class Url extends InputField
     public string $autocomplete = 'url';
     public string $errorMessage = 'Invalid url';
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a UrlFilter.
+     */
     public function init(): void
     {
         parent::init();
@@ -24,6 +32,11 @@ class Url extends InputField
         );
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a UrlRule first, with the field's error message, unless a 'url' rule is set.
+     */
     public function validate(\JDZ\Form\FormData $data): bool
     {
         if (!isset($this->rules['url'])) {

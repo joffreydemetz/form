@@ -5,6 +5,11 @@ namespace JDZ\Form;
 
 use JDZ\Renderer\Renderable;
 
+/**
+ * An <optgroup> of a select: a label and its options.
+ *
+ * @author Joffrey Demetz <joffrey.demetz@gmail.com>
+ */
 class SelectFieldOptgroup extends Renderable
 {
     protected string $renderer = 'optgroup';
@@ -12,24 +17,52 @@ class SelectFieldOptgroup extends Renderable
     public bool $disabled;
     public array $options = [];
 
+    /**
+     * @param string $label the group's `label` attribute; '' renders none
+     */
     public function __construct(string $label = '', bool $disabled = false)
     {
         $this->label = $label;
         $this->disabled = $disabled;
     }
 
+    /**
+     * A clone has its own options.
+     */
+    public function __clone()
+    {
+        foreach ($this->options as $k => $option) {
+            if (\is_object($option)) {
+                $this->options[$k] = clone $option;
+            }
+        }
+    }
+
+    /**
+     * Replaces the options.
+     *
+     * @param list<SelectFieldOption> $options
+     */
     public function setOptions(array $options = []): static
     {
         $this->options = $options;
         return $this;
     }
 
+    /**
+     * The `disabled` attribute of the group; its options keep their own flag.
+     */
     public function withDisabled(bool $disabled = true): static
     {
         $this->disabled = $disabled;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds `label` and `options` (each option's data).
+     */
     public function toData(): array
     {
         $data = parent::toData();
@@ -46,6 +79,9 @@ class SelectFieldOptgroup extends Renderable
         return $data;
     }
 
+    /**
+     * Adds `label` when set, and `disabled`.
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();

@@ -56,4 +56,14 @@ class EmailFilterTest extends TestCase
 
         $this->assertSame('', $data->get('test'));
     }
+
+    public function testTrimsAFormFeedOnEveryPhpVersion(): void
+    {
+        $field = new Text('test');
+        $data = new FormData(['test' => "user@example.com\f"]);
+
+        $this->filter->execute($field, $data);
+
+        $this->assertSame('user@example.com', $data->get('test'));
+    }
 }

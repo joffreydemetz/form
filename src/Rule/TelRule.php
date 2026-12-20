@@ -8,6 +8,8 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule\PatternRule;
 
 /**
+ * A phone number ('tel'): 7 to 15 of digits and + . - ( ), what TelFilter keeps.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class TelRule extends PatternRule

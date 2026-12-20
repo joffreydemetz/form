@@ -8,6 +8,8 @@ use JDZ\Form\InputField;
 use JDZ\Form\FormData;
 
 /**
+ * An <input type="color">: "#RRGGBB", cleaned by ColorFilter, checked by ColorRule.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Color extends InputField
@@ -16,6 +18,11 @@ class Color extends InputField
     public string $pattern = '^#[A-Fa-f0-9]{6}$';
     public string $errorMessage = 'Invalid HEX color';
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a ColorFilter.
+     */
     public function init(): void
     {
         parent::init();
@@ -25,11 +32,22 @@ class Color extends InputField
         );
     }
 
+    /**
+     * Keeps a value that matches the field's pattern ("#rrggbb"); any other string,
+     * and null, give ''.
+     *
+     * @param string|null $value another type throws a TypeError
+     */
     public function setValue($value): static
     {
         return parent::setValue($this->sanitizeInputValueColor($value));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a ColorRule first, with the field's error message, unless a 'color' rule is set.
+     */
     public function validate(FormData $data): bool
     {
         if (!isset($this->rules['color'])) {
@@ -41,6 +59,9 @@ class Color extends InputField
         return parent::validate($data);
     }
 
+    /**
+     * The value when it matches the field's pattern, else ''.
+     */
     protected function sanitizeInputValueColor(?string $value): string
     {
         if ($value) {

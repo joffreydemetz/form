@@ -14,6 +14,15 @@ use JDZ\Form\FormFieldset;
 use JDZ\Form\FormButton;
 use JDZ\Renderer\Element;
 
+/**
+ * A form: fieldsets of rows (the 'main' one made by populate()), the rows outside
+ * any fieldset (the hidden ones), the buttons and the FormData.
+ *
+ * Extend it and add the rows in populate(); the hooks onBeforeInit() and
+ * onAfterPopulate() run around it.
+ *
+ * @author Joffrey Demetz <joffrey.demetz@gmail.com>
+ */
 class Form extends Element implements FormInterface
 {
     protected string $renderer = 'form';
@@ -32,84 +41,147 @@ class Form extends Element implements FormInterface
     protected bool $csrf = false;
     protected bool $captcha = false;
 
+    /**
+     * @param string $name the form's `name` attribute and `data-id`
+     */
     public function __construct(string $name)
     {
         $this->setName($name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getPrefix(): string
     {
         return $this->prefix;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getAction(): string
     {
         return $this->action;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getMethod(): string
     {
         return $this->method;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function isMultipart(): bool
     {
         return $this->multipart;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function isVertical(): bool
     {
         return $this->vertical;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function isWide(): bool
     {
         return $this->wide;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getErrors(): array
     {
         return $this->errors;
     }
 
+    /**
+     * The fieldsets, keyed by name, in their current order.
+     *
+     * @return array<string, FormFieldsetInterface>
+     */
     public function getFieldsets(): array
     {
         return $this->fieldsets;
     }
 
+    /**
+     * The rows outside any fieldset (the hidden ones), keyed by name.
+     *
+     * @return array<string, FormRowInterface>
+     */
     public function getFormRows(): array
     {
         return $this->formRows;
     }
 
+    /**
+     * The buttons, keyed by name.
+     *
+     * @return array<string, FormButton>
+     */
     public function getButtons(): array
     {
         return $this->buttons;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Read before init() or setData(), it throws an Error: the data is not set yet.
+     */
     public function getData(): FormData
     {
         return $this->data;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function usesCsrf(): bool
     {
         return $this->csrf;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function usesCaptcha(): bool
     {
         return $this->captcha;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function withCaptcha(bool $captcha = true): static
     {
         $this->captcha = $captcha;
         return $this;
     }
 
+    /**
+     * A hook, run first by init(), before the data is set. Empty here.
+     */
     protected function onBeforeInit(FormData $data): void {}
 
+    /**
+     * {@inheritDoc}
+     *
+     * In order: onBeforeInit(), setData(), populate(), onAfterPopulate(), the rows
+     * filled from the data, onPrepare(); then the fieldsets are ordered 'main' first
+     * and 'captcha' last.
+     */
     public function init(FormData $data): void
     {
         $this->onBeforeInit($data);
@@ -131,6 +203,9 @@ class Form extends Element implements FormInterface
         $this->setFieldsetsOrder($fieldsets);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function submit(): bool
     {
         $this->filter();
@@ -138,6 +213,9 @@ class Form extends Element implements FormInterface
         return count($this->errors) === 0;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function filter(): void
     {
         foreach ($this->fieldsets as $fieldset) {
@@ -151,6 +229,9 @@ class Form extends Element implements FormInterface
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function validate(): void
     {
         // each submit reports only its own errors
@@ -171,54 +252,81 @@ class Form extends Element implements FormInterface
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setData(FormData $data): static
     {
         $this->data = $data;
         return $this;
     }
 
+    /**
+     * Rendered as `prefix` in the data; the rows take their own prefix.
+     */
     public function setPrefix(string $prefix): static
     {
         $this->prefix = $prefix;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setAction(string $action): static
     {
         $this->action = $action;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setMethod(string $method = FormInterface::METHOD_POST): static
     {
         $this->method = $method;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function withCsrf(bool $csrf = true): static
     {
         $this->csrf = $csrf;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function withMultipart(bool $multipart = true): static
     {
         $this->multipart = $multipart;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function withVertical(bool $vertical = true): static
     {
         $this->vertical = $vertical;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function withWide(bool $wide = true): static
     {
         $this->wide = $wide;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function makeFormFieldset(string $name): FormFieldsetInterface
     {
         if ( $this->hasFieldset($name) ) {
@@ -228,6 +336,9 @@ class Form extends Element implements FormInterface
         return $this->addFieldset(new FormFieldset($name));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getFieldset(string $name): FormFieldsetInterface
     {
         if (!isset($this->fieldsets[$name])) {
@@ -237,6 +348,9 @@ class Form extends Element implements FormInterface
         return $this->fieldsets[$name];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function addFieldset(FormFieldsetInterface $fieldset): FormFieldsetInterface
     {
         $name = $fieldset->getName();
@@ -247,11 +361,17 @@ class Form extends Element implements FormInterface
         return $this->getFieldset($name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function hasFieldset(string $name): bool
     {
         return isset($this->fieldsets[$name]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function removeFieldset(string $name): static
     {
         if (isset($this->fieldsets[$name])) {
@@ -261,6 +381,13 @@ class Form extends Element implements FormInterface
         return $this;
     }
 
+    /**
+     * The row of that name, looked up in every fieldset then among the rows outside
+     * them; a new FormRow is added otherwise, to the named fieldset ('main' when none
+     * is named).
+     *
+     * @throws FormException when the row is new and the fieldset does not exist
+     */
     public function makeFormRow(string $name, string $fieldsetName = ''): FormRowInterface
     {
         try {
@@ -271,6 +398,12 @@ class Form extends Element implements FormInterface
         return $this->addFormRow(new FormRow($name), $fieldsetName);
     }
 
+    /**
+     * The row of that name: in the named fieldset, or in any fieldset when none is
+     * named; then among the rows outside the fieldsets.
+     *
+     * @throws FormException when the named fieldset does not exist, or no row has that name
+     */
     public function getFormRow(string $name, string $fieldsetName = ''): FormRowInterface
     {
         if ('' !== $fieldsetName) {
@@ -293,6 +426,15 @@ class Form extends Element implements FormInterface
         return $this->formRows[$name];
     }
 
+    /**
+     * Adds the row to the named fieldset; with no name, to 'main', or outside the
+     * fieldsets for a 'form.hidden' row. When a row of that name is already there,
+     * it is kept and returned.
+     *
+     * @return FormRowInterface the row stored under that name
+     *
+     * @throws FormException when the fieldset does not exist
+     */
     public function addFormRow(FormRowInterface $field, string $fieldsetName = ''): FormRowInterface
     {
         if ('' === $fieldsetName && 'form.hidden' !== $field->getRenderer()) {
@@ -313,6 +455,10 @@ class Form extends Element implements FormInterface
         return $this->formRows[$name];
     }
 
+    /**
+     * Whether the form has a row of that name: in the named fieldset (false when it
+     * does not exist), or anywhere when none is named.
+     */
     public function hasFormRow(string $name, string $fieldsetName = ''): bool
     {
         if ('' !== $fieldsetName) {
@@ -333,6 +479,12 @@ class Form extends Element implements FormInterface
         return isset($this->formRows[$name]);
     }
 
+    /**
+     * Removes the row of that name: from the named fieldset; with no name, from the
+     * first fieldset that has it, else from the rows outside them. An unknown name is ignored.
+     *
+     * @throws FormException when the named fieldset does not exist
+     */
     public function removeFormRow(string $name, string $fieldsetName = ''): static
     {
         if ('' !== $fieldsetName) {
@@ -355,6 +507,11 @@ class Form extends Element implements FormInterface
         return $this;
     }
 
+    /**
+     * The button of that name.
+     *
+     * @throws FormException when the form has no button of that name
+     */
     public function getButton(string $name): FormButton
     {
         if (!isset($this->buttons[$name])) {
@@ -364,6 +521,11 @@ class Form extends Element implements FormInterface
         return $this->buttons[$name];
     }
 
+    /**
+     * Adds the button. When one of that name is already there, it is kept and returned.
+     *
+     * @return FormButton the button stored under that name
+     */
     public function addButton(FormButton $button): FormButton
     {
         $name = $button->getName();
@@ -374,11 +536,17 @@ class Form extends Element implements FormInterface
         return $this->getButton($name);
     }
 
+    /**
+     * Whether the form has a button of that name.
+     */
     public function hasButton(string $name): bool
     {
         return isset($this->buttons[$name]);
     }
 
+    /**
+     * Removes the button of that name; an unknown name is ignored.
+     */
     public function removeButton(string $name): static
     {
         if (isset($this->buttons[$name])) {
@@ -388,12 +556,22 @@ class Form extends Element implements FormInterface
         return $this;
     }
 
+    /**
+     * The value of the named row's field; null when the row has no field.
+     *
+     * @throws FormException when the form has no row of that name
+     */
     public function getValue(string $fieldName): mixed
     {
         // the value lives on the row's field
         return $this->getFormRow($fieldName)->getField()?->getValue();
     }
 
+    /**
+     * The names of every row: the fieldsets' rows first, then those outside them.
+     *
+     * @return list<string>
+     */
     public function getFormRowNames(): array
     {
         $names = [];
@@ -411,6 +589,12 @@ class Form extends Element implements FormInterface
         return $names;
     }
 
+    /**
+     * Orders the fieldsets: 'main' first, then the listed ones, then 'captcha', then
+     * the others in their current order. Unknown names are skipped.
+     *
+     * @param list<string> $names
+     */
     public function setFieldsetsOrder(array $names = []): static
     {
         array_unshift($names, 'main');
@@ -433,6 +617,9 @@ class Form extends Element implements FormInterface
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function toData(): array
     {
         $data = parent::toData();
@@ -457,13 +644,23 @@ class Form extends Element implements FormInterface
         return $data;
     }
 
+    /**
+     * Adds the rows; called by init(). Makes the 'main' fieldset here: an override
+     * calls the parent first, or makes 'main' itself.
+     */
     protected function populate(): void
     {
         $this->makeFormFieldset('main');
     }
 
+    /**
+     * A hook, run by init() right after populate(). Empty here.
+     */
     protected function onAfterPopulate(): void {}
 
+    /**
+     * Fills every row from the data: its default when the data has no value for it.
+     */
     protected function onFillValues(): void
     {
         foreach ($this->fieldsets as $fieldset) {
@@ -477,6 +674,10 @@ class Form extends Element implements FormInterface
         }
     }
 
+    /**
+     * Prepares every row; a fieldset left without a row is removed, and a row whose
+     * onPrepare() returns false is dropped.
+     */
     protected function onPrepare(): void
     {
         foreach ($this->fieldsets as $fieldset) {
@@ -494,6 +695,10 @@ class Form extends Element implements FormInterface
         }
     }
 
+    /**
+     * Adds the `vertical` and `wide` classes, `data-id`, `action`, `method`, `name`,
+     * and `enctype` for a multipart form.
+     */
     protected function renderAttrs(): array
     {
         if (true === $this->wide) {
@@ -543,6 +748,11 @@ class Form extends Element implements FormInterface
         return $fieldsets;
     }
 
+    /**
+     * The rows outside any fieldset, as renderer data keyed by name.
+     *
+     * @return array<string, array<string, mixed>>
+     */
     protected function renderFields(): array
     {
         $fieldrows = [];
@@ -552,6 +762,11 @@ class Form extends Element implements FormInterface
         return $fieldrows;
     }
 
+    /**
+     * The buttons, as renderer data keyed by name.
+     *
+     * @return array<string, array<string, mixed>>
+     */
     protected function renderButtons(): array
     {
         $buttons = [];

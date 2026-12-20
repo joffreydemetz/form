@@ -21,6 +21,11 @@ class UrlRule extends Rule
     public string $message = 'Invalid url';
     public ?FormError $errorCode = FormError::INVALID_URL;
 
+    /**
+     * Passes when the field is empty.
+     *
+     * @throws InvalidException when the value is not a string or not a URL (see isUrl())
+     */
     public function execute(FieldInterface $field, FormData $data): void
     {
         if (true === $field->isEmpty()) {
@@ -34,6 +39,10 @@ class UrlRule extends Rule
         }
     }
 
+    /**
+     * Whether the value is a link inside the site (no space) or an absolute URL
+     * with the http or https scheme and a host.
+     */
     public static function isUrl(string $value): bool
     {
         if (1 === \preg_match('~^(/(?!/)|\?|#)\S*$~', $value)) {

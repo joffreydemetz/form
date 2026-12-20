@@ -9,6 +9,12 @@ use JDZ\Form\InputField;
 use Carbon\Carbon;
 
 /**
+ * An <input type="date">. The value is stored in `formatInput` ("Y-m-d"),
+ * rendered in `formatOutput` and shown as static text in `formatReadable` ("d/m/Y").
+ *
+ * The subclasses (Datetime, Month, Week, Year) change the formats and read what
+ * their own input posts.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  * @todo check if max > min
  */
@@ -23,6 +29,9 @@ class Date extends InputField
     protected string $formatOutput = 'Y-m-d';
     protected string $formatReadable = 'd/m/Y';
 
+    /**
+     * @param array{tz?: string} $config `tz`: the timezone the value is rendered in (UTC by default)
+     */
     public function __construct(string $name, array $config = [])
     {
         if (!empty($config['tz'])) {
@@ -32,6 +41,11 @@ class Date extends InputField
         parent::__construct($name, $config);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a DateFilter in the stored format.
+     */
     public function init(): void
     {
         parent::init();
@@ -43,29 +57,53 @@ class Date extends InputField
         );
     }
 
+    /**
+     * The timezone the value is read in when rendered or shown (a name such as
+     * "Europe/Paris"); UTC by default.
+     */
     public function setTimezone(string $tz): static
     {
         $this->tz = $tz;
         return $this;
     }
 
+    /**
+     * The `min` attribute, in the stored format; a value that does not parse gives none.
+     */
     public function setMin(string $min): static
     {
         $this->min = $this->sanitizeInputValueDate($min);
         return $this;
     }
 
+    /**
+     * The `max` attribute, in the stored format; a value that does not parse gives none.
+     */
     public function setMax(string $max): static
     {
         $this->max = $this->sanitizeInputValueDate($max);
         return $this;
     }
 
+    /**
+     * Stores the value in the stored format. It reads that format, or what the field's
+     * input posts (see the subclasses); null, an unparsable string or a zero date
+     * ("0000-00-00", "1000-01-01") gives ''. An out-of-range day rolls over ("2024-02-30"
+     * gives "2024-03-01").
+     *
+     * @param string|null $value another type throws a TypeError
+     */
     public function setValue(mixed $value): static
     {
         return parent::setValue($this->sanitizeInputValueDate($value));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a DateRule first, on the stored format, unless a 'date' rule is set (a
+     * TimeRule, unless a 'time' rule is set, for a field of type 'time').
+     */
     public function validate(FormData $data): bool
     {
         if ('time' === $this->type) {
@@ -86,11 +124,17 @@ class Date extends InputField
         return parent::validate($data);
     }
 
+    /**
+     * The date in `formatReadable` ("d/m/Y"); '' when there is none.
+     */
     public function toStatic(): string
     {
         return $this->readableValue();
     }
 
+    /**
+     * Renders `value`, `min` and `max` in `formatOutput`, the format the input reads.
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();
@@ -123,6 +167,10 @@ class Date extends InputField
         return '^' . $pattern . '$';
     }
 
+    /**
+     * The value in the stored format; '' for nothing, a zero date or a value that does
+     * not parse in that format.
+     */
     protected function sanitizeInputValueDate(?string $value): ?string
     {
         if ($value) {
@@ -143,6 +191,10 @@ class Date extends InputField
         return $value;
     }
 
+    /**
+     * A stored value in `formatOutput`, read in the field's timezone; '' for a zero
+     * date, the value as it is when empty.
+     */
     protected function sanitizeOutputValueDate(?string $value): ?string
     {
         if ($value) {
@@ -157,6 +209,9 @@ class Date extends InputField
         return $value;
     }
 
+    /**
+     * The value in `formatReadable`, read in the field's timezone; '' for no value or a zero date.
+     */
     protected function readableValue(): string
     {
         if ($this->value && !preg_match("/^(0000-00-00|1000-01-01).*$/", $this->value)) {

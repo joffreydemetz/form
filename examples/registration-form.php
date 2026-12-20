@@ -39,7 +39,7 @@ $usernameField = new Text('username');
 $usernameField->setPlaceholder('Choose a username')
     ->setMaxlength(50);
 $usernameRow->setField($usernameField);
-$form->addField($usernameRow);
+$form->addFormRow($usernameRow);
 
 // Email
 $emailRow = new FormRow('email');
@@ -47,7 +47,7 @@ $emailRow->setLabelText('Email')->withRequired();
 $emailField = new Email('email');
 $emailField->init();
 $emailRow->setField($emailField);
-$form->addField($emailRow);
+$form->addFormRow($emailRow);
 
 // Password
 $passwordRow = new FormRow('password');
@@ -57,7 +57,7 @@ $passwordRow->setLabelText('Password')
 $passwordField = new Password('password');
 $passwordField->setPw(['min' => 8, 'max' => 20, 'upper' => 1, 'lower' => 1, 'digit' => 1, 'special' => 1]);
 $passwordRow->setField($passwordField);
-$form->addField($passwordRow);
+$form->addFormRow($passwordRow);
 
 // Password confirmation with equals rule
 $confirmRow = new FormRow('password_confirm');
@@ -67,7 +67,7 @@ $equalsRule = new EqualsRule('Passwords do not match');
 $equalsRule->setCompareTo('password');
 $confirmField->addRule($equalsRule);
 $confirmRow->setField($confirmField);
-$form->addField($confirmRow);
+$form->addFormRow($confirmRow);
 
 // Profile fieldset
 $form->addFieldset(
@@ -85,7 +85,7 @@ $countryField->addOption(new SelectFieldOption('uk', 'United Kingdom'));
 $countryField->addOption(new SelectFieldOption('de', 'Germany'));
 $countryField->addOption(new SelectFieldOption('jp', 'Japan'));
 $countryRow->setField($countryField);
-$form->addField($countryRow, 'profile');
+$form->addFormRow($countryRow, 'profile');
 
 // Terms checkbox
 $termsRow = new FormRow('terms');
@@ -94,7 +94,7 @@ $termsField = new Checkbox('terms');
 $termsField->setCheckboxLabel('I agree to the Terms of Service');
 $termsField->setCheckboxValue('1');
 $termsRow->setField($termsField);
-$form->addField($termsRow, 'profile');
+$form->addFormRow($termsRow, 'profile');
 
 // Submit button
 $submit = new FormButton('register');
@@ -125,7 +125,7 @@ if ($isValid) {
     echo "Country: " . $validData->get('country') . "\n";
 } else {
     echo "Validation errors:\n";
-    foreach ($form->errors as $error) {
+    foreach ($form->getErrors() as $error) {
         echo "  - " . $error . "\n";
     }
 }
@@ -141,7 +141,7 @@ $pwRow = new FormRow('password');
 $pwRow->setLabelText('Password')->withRequired();
 $pwField = new Password('password');
 $pwRow->setField($pwField);
-$form2->addField($pwRow);
+$form2->addFormRow($pwRow);
 
 $confirmRow2 = new FormRow('password_confirm');
 $confirmRow2->setLabelText('Confirm Password')->withRequired();
@@ -150,7 +150,7 @@ $equalsRule2 = new EqualsRule('Passwords do not match');
 $equalsRule2->setCompareTo('password');
 $confirmField2->addRule($equalsRule2);
 $confirmRow2->setField($confirmField2);
-$form2->addField($confirmRow2);
+$form2->addFormRow($confirmRow2);
 
 $badData = new FormData([
     'password' => 'Str0ng!Pass',
@@ -162,7 +162,7 @@ $isValid = $form2->submit();
 
 if (!$isValid) {
     echo "Correctly rejected mismatched passwords:\n";
-    foreach ($form2->errors as $error) {
+    foreach ($form2->getErrors() as $error) {
         echo "  - " . $error . "\n";
     }
 }

@@ -11,6 +11,8 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule;
 
 /**
+ * A honeypot ('bot'): the field, hidden from people, must stay empty.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class BotRule extends Rule
@@ -19,6 +21,9 @@ class BotRule extends Rule
     public string $message = 'No bots allowed';
     public ?FormError $errorCode = FormError::BOT_DETECTED;
 
+    /**
+     * @throws InvalidException when the field has a value (FormError::BOT_DETECTED)
+     */
     public function execute(FieldInterface $field, FormData $data): void
     {
         if (false === $field->isEmpty()) {

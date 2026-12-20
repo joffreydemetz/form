@@ -502,4 +502,14 @@ class SelectFieldTest extends TestCase
         $this->assertSame(['data-display' => 'English', 'value' => 'en'], $options[0]['attrs']);
         $this->assertSame(['data-display' => 'French', 'value' => 'fr'], $options[1]['options'][0]['attrs']);
     }
+
+    public function testAMultipleSelectTakesAnInt(): void
+    {
+        // a value set by code: it used to be a TypeError
+        $field = (new Select('ids'))->withMultiple();
+
+        $field->setValue(12);
+
+        $this->assertSame(['12'], $field->selected);
+    }
 }

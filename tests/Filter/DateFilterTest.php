@@ -79,4 +79,15 @@ class DateFilterTest extends TestCase
             $this->assertSame('', $data->get('test'), $posted);
         }
     }
+
+    public function testTrimsAFormFeedOnEveryPhpVersion(): void
+    {
+        // a Date field: the filter trims what the browser posted before reading it
+        $field = new \JDZ\Form\Field\Date('test');
+        $data = new FormData(['test' => "\f2024-06-15\f"]);
+
+        $this->filter->execute($field, $data);
+
+        $this->assertSame('2024-06-15', $data->get('test'));
+    }
 }

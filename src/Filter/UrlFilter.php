@@ -6,12 +6,22 @@ namespace JDZ\Form\Filter;
 use JDZ\Form\Filter;
 
 /**
+ * A URL ('url'): an absolute http(s) URL, or a link inside the site kept as it is.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class UrlFilter extends Filter
 {
     public string $name = 'url';
 
+    /**
+     * A link inside the site ("/contact", "?page=2", "#tarifs") is kept; any other
+     * value is rebuilt from its parts with the http scheme when it has none or
+     * another one than http(s) ("example.com/x" -> "http://example.com/x"). A value
+     * parse_url() cannot read ("http:///x") is kept as typed, for UrlRule to reject.
+     *
+     * @param mixed $value
+     */
     public function clean($value): mixed
     {
         $value = parent::clean($value);
@@ -23,6 +33,10 @@ class UrlFilter extends Filter
 
         if ('' !== $value) {
             $urlParts = \parse_url($value);
+
+            if (false === $urlParts) {
+                return $value;
+            }
 
             if (\array_key_exists('scheme', $urlParts)) {
                 if (!\in_array($urlParts['scheme'], ['http', 'https'])) {

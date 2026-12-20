@@ -9,6 +9,9 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule;
 
 /**
+ * The base of the rules that compare a field's value with another field's value,
+ * read from the data under the name given to setCompareTo().
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 abstract class CompareRule extends Rule
@@ -18,6 +21,9 @@ abstract class CompareRule extends Rule
     public ?FormError $errorCode = FormError::COMPARE_FAILED;
     public $compareTo;
 
+    /**
+     * The name of the field to compare with; a missing value in the data reads as null.
+     */
     public function setCompareTo(string $compareTo): static
     {
         $this->compareTo = $compareTo;

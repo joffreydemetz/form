@@ -35,6 +35,8 @@ class CheckboxesRowTest extends TestCase
             'empty string' => [['colors' => ''], [], [false, false, false]],
             'empty list' => [['colors' => []], [], [false, false, false]],
             'missing key' => [[], [], [false, false, false]],
+            // a value set by code: it used to be a TypeError
+            'an int' => [['colors' => 7], ['7'], [false, false, false]],
         ];
     }
 

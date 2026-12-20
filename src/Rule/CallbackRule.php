@@ -10,6 +10,8 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule;
 
 /**
+ * A rule that hands over to a callable ('condition').
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class CallbackRule extends Rule
@@ -19,12 +21,21 @@ class CallbackRule extends Rule
     public ?FormError $errorCode = FormError::CALLBACK_FAILED;
     public $callback;
 
+    /**
+     * Called as callback($field, $data, $message, $errorCode): it throws a
+     * RuleException itself when the value fails.
+     */
     public function setCallback(callable $callback): static
     {
         $this->callback = $callback;
         return $this;
     }
 
+    /**
+     * Calls the callback; it must be set.
+     *
+     * @throws \JDZ\Form\Exception\RuleException when the callback throws one
+     */
     public function execute(FieldInterface $field, FormData $data): void
     {
         ($this->callback)($field, $data, $this->message, $this->errorCode);

@@ -8,7 +8,11 @@ use JDZ\Form\SelectFieldOptgroup;
 use JDZ\Form\SelectFieldOption;
 
 /**
- * Abstract Select field
+ * The base of a <select>: options and optgroups, the selected values, and the
+ * "nice" enhanced select of the front end (data-nice-* attributes).
+ *
+ * The value and the selection are kept together: setValue() sets both. Option
+ * values are compared as strings.
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
@@ -26,6 +30,11 @@ abstract class SelectField extends Field
     public string $nicePlaceholder = '';
     public string $niceSearchPlaceholder = '';
 
+    /**
+     * {@inheritDoc}
+     *
+     * The options and optgroups are cloned too, and an optgroup clones its options.
+     */
     public function __clone()
     {
         parent::__clone();
@@ -37,6 +46,13 @@ abstract class SelectField extends Field
         }
     }
 
+    /**
+     * Also sets the selection: the value itself, or for a multiple select its members
+     * (a list, or a comma-separated string or a number). null, '' and [] select nothing; "0" is a
+     * value. An immutable select keeps both its value and its selection.
+     *
+     * @param mixed $value
+     */
     public function setValue($value): static
     {
         // an immutable select keeps its selection along with its value
@@ -50,7 +66,7 @@ abstract class SelectField extends Field
         if (null === $value || '' === $value || [] === $value) {
             $list = [];
         } elseif (true === $this->multiple) {
-            $list = \is_array($value) ? $value : explode(',', $value);
+            $list = \is_array($value) ? $value : explode(',', (string)$value);
         } else {
             $list = [$value];
         }
@@ -60,36 +76,59 @@ abstract class SelectField extends Field
         return parent::setValue($value);
     }
 
+    /**
+     * The `size` attribute (visible rows); 0 renders none.
+     */
     public function setSize(int $size): static
     {
         $this->size = $size;
         return $this;
     }
 
+    /**
+     * The placeholder of the nice select (`data-nice-placeholder`); '' renders none.
+     */
     public function setNicePlaceholder(string $nicePlaceholder): static
     {
         $this->nicePlaceholder = $nicePlaceholder;
         return $this;
     }
 
+    /**
+     * The placeholder of the nice select's search box (`data-nice-search-placeholder`); '' renders none.
+     */
     public function setNiceSearchPlaceholder(string $niceSearchPlaceholder): static
     {
         $this->niceSearchPlaceholder = $niceSearchPlaceholder;
         return $this;
     }
 
+    /**
+     * Replaces the options.
+     *
+     * @param list<SelectFieldOption|SelectFieldOptgroup> $options
+     */
     public function setOptions(array $options = []): static
     {
         $this->options = $options;
         return $this;
     }
 
+    /**
+     * Adds an option or an optgroup at the end.
+     *
+     * @param SelectFieldOption|SelectFieldOptgroup $item
+     */
     public function addOption($item): static
     {
         $this->options[] = $item;
         return $this;
     }
 
+    /**
+     * Whether there is something to choose: a lone placeholder option (value '' or '0')
+     * does not count; a lone optgroup does.
+     */
     public function hasOptions(): bool
     {
         // a lone placeholder ('' or the legacy '0') is no choice; any other lone
@@ -105,18 +144,30 @@ abstract class SelectField extends Field
         return count($this->options) > 0;
     }
 
+    /**
+     * The `multiple` attribute: several values may be selected.
+     */
     public function withMultiple(bool $multiple = true): static
     {
         $this->multiple = $multiple;
         return $this;
     }
 
+    /**
+     * Renders the disabled options after the others; the options inside optgroups keep their place.
+     */
     public function withDisabledAtTheEnd(bool $disabledAtTheEnd = true): static
     {
         $this->disabledAtTheEnd = $disabledAtTheEnd;
         return $this;
     }
 
+    /**
+     * Turns on the nice select (`data-nice`), with its placeholders.
+     *
+     * @param bool $niceSearch adds a search box (`data-nice-search`); each option's text
+     *                         becomes its searchable text unless it has one
+     */
     public function withNice(bool $niceSearch = false, string $nicePlaceholder = 'Choose', string $niceSearchPlaceholder = 'Search'): static
     {
         $this->nice = true;
@@ -126,6 +177,12 @@ abstract class SelectField extends Field
         return $this;
     }
 
+    /**
+     * Disables the options whose value is in the list and enables the others,
+     * optgroups included; values are compared as strings.
+     *
+     * @param list<int|string> $list
+     */
     public function areDisabled(array $list): static
     {
         $list = array_map('strval', $list);
@@ -138,6 +195,9 @@ abstract class SelectField extends Field
         return $this;
     }
 
+    /**
+     * Whether no value is selected.
+     */
     public function isEmpty(): bool
     {
         return empty($this->selected);
@@ -152,6 +212,11 @@ abstract class SelectField extends Field
         return in_array((string)$value, array_map('strval', $this->selected), true);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds `selected` (the selected values) and `options` (each option's or optgroup's data).
+     */
     public function toData(): array
     {
         $data = parent::toData();
@@ -162,11 +227,18 @@ abstract class SelectField extends Field
         return $data;
     }
 
+    /**
+     * The texts of the selected options, comma-separated; '' when none is selected.
+     */
     public function toStatic(): string
     {
         return $this->readableValue();
     }
 
+    /**
+     * Fills the value and the selection from the data (the default when it has none),
+     * and marks the selected options.
+     */
     public function onFillValues(FormData $data): void
     {
         parent::onFillValues($data);
@@ -184,6 +256,9 @@ abstract class SelectField extends Field
         }
     }
 
+    /**
+     * The texts of the selected options, comma-separated, optgroups included.
+     */
     protected function readableValue(): string
     {
         $readable = [];
@@ -205,6 +280,12 @@ abstract class SelectField extends Field
         return $readable ? implode(', ', $readable) : '';
     }
 
+    /**
+     * Each option's or optgroup's data, selected options marked; with the search box,
+     * the texts become searchable; disabled options last when asked.
+     *
+     * @return list<array<string, mixed>>
+     */
     protected function renderOptions(): array
     {
         $options = [];
@@ -241,6 +322,9 @@ abstract class SelectField extends Field
         return $options;
     }
 
+    /**
+     * Adds `size`, `multiple`, and the `data-nice*` attributes of the nice select.
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();

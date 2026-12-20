@@ -7,6 +7,9 @@ use JDZ\Form\InputField;
 use JDZ\Form\FormData;
 
 /**
+ * An <input type="number">: an int by default, a float or a fixed-decimals number
+ * on demand; positive only unless withUnsigned(false). min and max clamp the value.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Number extends InputField
@@ -21,6 +24,12 @@ class Number extends InputField
     protected bool $decimal = false;
     protected int $decimals = 0;
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds an IntFilter, or a DecimalFilter (and float) for a decimal field: call
+     * withDecimal() before the field is filtered.
+     */
     public function init(): void
     {
         parent::init();
@@ -44,6 +53,10 @@ class Number extends InputField
         }
     }
 
+    /**
+     * Keeps the number positive (its absolute value); true by default. Also raises a
+     * negative min to 0, and updates the number filter when there is one.
+     */
     public function withUnsigned(bool $unsigned = true): static
     {
         $this->unsigned = $unsigned;
@@ -59,6 +72,9 @@ class Number extends InputField
         return $this;
     }
 
+    /**
+     * Reads the value as a float rather than an int; updates the number filter when there is one.
+     */
     public function withFloat(bool $float = true): static
     {
         $this->float = $float;
@@ -70,18 +86,27 @@ class Number extends InputField
         return $this;
     }
 
+    /**
+     * The `min` attribute; a lower value is raised to it. null for none.
+     */
     public function setMin(?int $min): static
     {
         $this->min = $min;
         return $this;
     }
 
+    /**
+     * The `max` attribute; a higher value is lowered to it. null for none.
+     */
     public function setMax(?int $max): static
     {
         $this->max = $max;
         return $this;
     }
 
+    /**
+     * A fixed count of decimals: the value is filtered by a DecimalFilter, as a float.
+     */
     public function withDecimal(bool $decimal = true, int $decimals = 2): static
     {
         $this->decimal = $decimal;
@@ -89,16 +114,26 @@ class Number extends InputField
         return $this;
     }
 
+    /**
+     * The `step` attribute ("any", 0.01, 5); null renders none. Not checked server side.
+     */
     public function setStep(int|string|null $step): static
     {
         $this->step = $step;
         return $this;
     }
 
+    /**
+     * null or a blank string stores null (no number: a required field sees it empty);
+     * anything else is cast to int (float for a float field), made positive when
+     * unsigned and clamped to min / max.
+     *
+     * @param mixed $value
+     */
     public function setValue($value): static
     {
         // an empty submission is no number: 0 would pass a required check (D19)
-        if (null === $value || (\is_string($value) && '' === \trim($value))) {
+        if (null === $value || (\is_string($value) && '' === \trim($value, " \n\r\t\v\0\f"))) {
             return parent::setValue(null);
         }
 
@@ -123,6 +158,11 @@ class Number extends InputField
         return parent::setValue($value);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * A submitted value out of min / max is first replaced in the data by the bound.
+     */
     public function validate(FormData $data): bool
     {
         $submitted = $data->get($this->name);
@@ -141,6 +181,9 @@ class Number extends InputField
         return parent::validate($data);
     }
 
+    /**
+     * Adds `min`, `max` and `step` when set.
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();

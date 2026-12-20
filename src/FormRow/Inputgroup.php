@@ -12,24 +12,42 @@ use JDZ\Form\FormRow;
 use JDZ\Form\FormValidationError;
 use JDZ\Renderer\Span;
 
+/**
+ * A row of several parts rendered as one group (the `field-group` class): fields,
+ * text spans and buttons.
+ *
+ * Each field part is filled, filtered and validated like a plain row's field, with
+ * the row's prefix and required flag; spans and buttons only render.
+ *
+ * @author Joffrey Demetz <joffrey.demetz@gmail.com>
+ */
 class Inputgroup extends FormRow implements InputgroupFormRowInterface
 {
     protected string $renderer = 'inputgroup';
     public array $parts = [];
 
+    /**
+     * {@inheritDoc}
+     *
+     * A part without a name (a Span) and no uid is keyed by its object id.
+     */
     public function addPart(Span|FormButton|FieldInterface $part, ?string $uid = null): static
     {
         if (!$uid) {
             if (method_exists($part, 'getName')) {
                 $uid = $part->getName();
             } else {
-                $uid = \is_object($part) ? \spl_object_hash($part) : $part;
+                // a Span or a button without a name: keyed by its object id
+                $uid = 'part-' . \spl_object_id($part);
             }
         }
         $this->parts[$uid] = $part;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getPart(string $uid): Span|FormButton|FieldInterface
     {
         if (!isset($this->parts[$uid])) {
@@ -38,11 +56,17 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
         return $this->parts[$uid];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function hasPart(string $uid): bool
     {
         return isset($this->parts[$uid]);
     }
 
+    /**
+     * Fills each field part from the data; its default applies when the data has none.
+     */
     public function onFillValues(FormData $data): void
     {
         // each field part fills itself, like a plain field: its default applies
@@ -51,6 +75,9 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
         }
     }
 
+    /**
+     * Filters each field part, with the row's prefix and required flag.
+     */
     public function filter(FormData $data): static
     {
         foreach ($this->fieldParts() as $part) {
@@ -62,6 +89,12 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
         return $this;
     }
 
+    /**
+     * Validates every field part, with the row's prefix and required flag. The errors
+     * of the run replace those of the previous one, each prefixed with the label in bold.
+     *
+     * @return bool true when every field part is valid
+     */
     public function validate(FormData $data): bool
     {
         // each validation starts clean, like FormRow::validate()
@@ -92,6 +125,11 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
         return $valid;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds the `field-group` class and `parts`: each part's data, in the order added.
+     */
     public function toData(): array
     {
         $this->addStyle('field-group');
@@ -103,6 +141,12 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
         return $data;
     }
 
+    /**
+     * Each part's renderer data, in the order added; the field parts get the row's
+     * prefix and required flag first.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function getParts(): array
     {
         $parts = [];

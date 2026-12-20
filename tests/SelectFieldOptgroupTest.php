@@ -63,4 +63,26 @@ class SelectFieldOptgroupTest extends TestCase
         $this->assertSame($expectedAttrs, $data['attrs']);
         $this->assertSame([], $data['options']);
     }
+
+    public function testACloneHasItsOwnOptions(): void
+    {
+        $option = new SelectFieldOption('fr', 'France');
+        $group = (new SelectFieldOptgroup('Europe'))->setOptions([$option]);
+
+        $copy = clone $group;
+
+        $this->assertNotSame($option, $copy->options[0]);
+        $this->assertEquals($option, $copy->options[0]);
+    }
+
+    public function testACloneOfASelectHasItsOwnGroupedOptions(): void
+    {
+        $option = new SelectFieldOption('fr', 'France');
+        $select = new \JDZ\Form\Field\Select('country');
+        $select->setOptions([(new SelectFieldOptgroup('Europe'))->setOptions([$option])]);
+
+        $copy = clone $select;
+
+        $this->assertNotSame($option, $copy->options[0]->options[0]);
+    }
 }

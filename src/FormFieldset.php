@@ -9,6 +9,15 @@ use JDZ\Form\Contract\FormRowInterface;
 use JDZ\Form\Exception\FormException;
 use JDZ\Renderer\Element;
 
+/**
+ * A named group of rows, rendered by the `form.fieldset` template with its legend
+ * and description.
+ *
+ * Each row added gets the next position; the moves renumber every row 1..n, so
+ * the display order is always the position order.
+ *
+ * @author Joffrey Demetz <joffrey.demetz@gmail.com>
+ */
 class FormFieldset extends Element implements FormFieldsetInterface
 {
     protected string $renderer = 'form.fieldset';
@@ -19,49 +28,76 @@ class FormFieldset extends Element implements FormFieldsetInterface
     protected array $formRows = [];
     protected int $currentFieldPosition = 0;
 
+    /**
+     * @param string $name the key it is stored under in the form; rendered with its dots turned into dashes
+     */
     public function __construct(string $name)
     {
         $this->setName($name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getUid(): string
     {
         return $this->uid;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getLabel(): string
     {
         return $this->label;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getDescription(): string
     {
         return $this->description;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getFormRows(): array
     {
         return $this->formRows;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setUid(string $uid): static
     {
         $this->uid = $uid;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setLabel(string $label): static
     {
         $this->label = $label;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setDescription(string $description): static
     {
         $this->description = $description;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getFormRow(string $name): FormRowInterface
     {
         if (!isset($this->formRows[$name])) {
@@ -71,6 +107,11 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return $this->formRows[$name];
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * A new row is attached to the fieldset and gets the next position.
+     */
     public function addFormRow(FormRowInterface $field): FormRowInterface
     {
         $name = $field->getName();
@@ -83,11 +124,17 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return $this->formRows[$name];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function hasFormRow(string $name): bool
     {
         return isset($this->formRows[$name]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function removeFormRow(string $name): static
     {
         if (isset($this->formRows[$name])) {
@@ -96,6 +143,11 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return $this;
     }
 
+    /**
+     * Prepares every row and drops those whose onPrepare() returns false.
+     *
+     * @return bool false when no row is left: the form then removes the fieldset
+     */
     public function onPrepare(): bool
     {
         foreach ($this->formRows as $field) {
@@ -107,6 +159,13 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return count($this->formRows) > 0;
     }
 
+    /**
+     * The fieldset as its renderer consumes it: `renderer`, `attrs`, `name` (dots
+     * turned into dashes), and `label`, `description` and `fields` (the rows' data,
+     * keyed by name, in display order) when there are some.
+     *
+     * @return array<string, mixed>
+     */
     public function toData(): array
     {
         $data = parent::toData();
@@ -131,6 +190,10 @@ class FormFieldset extends Element implements FormFieldsetInterface
     /**
      * Put the listed rows first, in that order; the others follow in their
      * current order. Every row is renumbered 1..n.
+     *
+     * @param list<string> $fieldNames
+     *
+     * @throws FormException when a listed row is not in the fieldset
      */
     public function setFormRowPositions(array $fieldNames): static
     {
@@ -149,6 +212,10 @@ class FormFieldset extends Element implements FormFieldsetInterface
      * Move a row to 'first', 'last' or a final position (1-based; the direction
      * is kept for compatibility, a number is where the row ends up). Every row
      * is renumbered 1..n, so no two rows ever share a position.
+     *
+     * @param int|string $position 'first' | 'last' | a 1-based position, clamped to the rows
+     *
+     * @throws FormException when the fieldset has no row of that name
      */
     public function setFormRowPosition(string $positionFieldName, int|string $position, string $direction = 'before'): static
     {
@@ -169,11 +236,17 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setFormRowPositionAfter(string $positionFieldName, string $offsetFieldName): static
     {
         return $this->moveNextTo($positionFieldName, $offsetFieldName, 1);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setFormRowPositionBefore(string $positionFieldName, string $offsetFieldName): static
     {
         return $this->moveNextTo($positionFieldName, $offsetFieldName, 0);
@@ -181,7 +254,12 @@ class FormFieldset extends Element implements FormFieldsetInterface
 
     /**
      * Splice a row right before (shift 0) or after (shift 1) another one, by name:
-     * numeric positions can't express it in both directions.
+     * numeric positions can't express it in both directions. A row moved next to
+     * itself stays where it is.
+     *
+     * @param int $shift 0 | 1
+     *
+     * @throws FormException when either row is not in the fieldset
      */
     protected function moveNextTo(string $movedName, string $offsetName, int $shift): static
     {
@@ -199,6 +277,9 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return $this;
     }
 
+    /**
+     * Adds the `form-fieldset` class and `data-name`.
+     */
     protected function renderAttrs(): array
     {
         array_unshift($this->styles, 'form-fieldset');
@@ -210,6 +291,11 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return $attrs;
     }
 
+    /**
+     * The rows' renderer data, keyed by name, in display order.
+     *
+     * @return array<string, array<string, mixed>>
+     */
     protected function renderFields(): array
     {
         $namedFields = [];
@@ -223,6 +309,8 @@ class FormFieldset extends Element implements FormFieldsetInterface
     /**
      * Row names in display order: by position (ties keep their insertion order),
      * rows without a position last.
+     *
+     * @return list<string>
      */
     protected function orderedNames(): array
     {
@@ -241,6 +329,11 @@ class FormFieldset extends Element implements FormFieldsetInterface
         return array_merge($positioned, $unpositioned);
     }
 
+    /**
+     * Gives the named rows the positions 1..n, in the order given.
+     *
+     * @param list<string> $names
+     */
     protected function renumber(array $names): void
     {
         $this->currentFieldPosition = 0;

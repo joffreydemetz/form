@@ -8,6 +8,8 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule\PatternRule;
 
 /**
+ * A time of day ('time'): "HH:MM" or "HH:MM:SS", hours 00-23, minutes 00-59.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class TimeRule extends PatternRule
@@ -19,6 +21,8 @@ class TimeRule extends PatternRule
 
     /**
      * The pattern, and a real time: 25:00 matches two digits but is none.
+     *
+     * @throws \JDZ\Form\Exception\InvalidException when the value is not a time
      */
     public function execute(\JDZ\Form\Contract\FieldInterface $field, \JDZ\Form\FormData $data): void
     {

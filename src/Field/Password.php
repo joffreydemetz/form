@@ -7,6 +7,12 @@ use JDZ\Form\InputField;
 use JDZ\Form\FormData;
 
 /**
+ * An <input type="password"> with an optional policy (setPw()): the counts of
+ * upper case, lower case, digit and special characters, and a length range.
+ *
+ * Without a policy, the value is not checked (a login form). The value is never
+ * cut to the maxlength: an over-long one fails the policy instead.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Password extends InputField
@@ -27,6 +33,13 @@ class Password extends InputField
         'special' => 1,
     ];
 
+    /**
+     * Sets the policy, merged over the defaults (min 8, max 20, upper, lower, digit and
+     * special 1 each; 0 drops a class). Also renders it as data-* attributes, sets the
+     * maxlength to `max` and the pattern to the policy's regex.
+     *
+     * @param array{min?: int, max?: int, upper?: int, lower?: int, digit?: int, special?: int} $config
+     */
     public function setPw(array $config): static
     {
         $this->pw = array_merge($this->pw, $config);
@@ -41,6 +54,12 @@ class Password extends InputField
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * With a policy, adds a PasswordRule on its pattern first, unless a 'password'
+     * rule is set or withNoCheck() was called.
+     */
     public function validate(FormData $data): bool
     {
         // no policy (setPw() never called, e.g. a login form): nothing to check against
@@ -53,6 +72,10 @@ class Password extends InputField
         return parent::validate($data);
     }
 
+    /**
+     * The policy as a regex: a lookahead per character class, no white space, and the
+     * length range.
+     */
     protected function buildPattern(): string
     {
         $pattern = '^';

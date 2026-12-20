@@ -8,6 +8,9 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule\PatternRule;
 
 /**
+ * A date ('date'): "YYYY-MM-DD", with an optional " HH:MM" or " HH:MM:SS". Only
+ * the shape is checked; a Date field sets its own stored format as the pattern.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class DateRule extends PatternRule

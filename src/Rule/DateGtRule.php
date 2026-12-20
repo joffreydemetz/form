@@ -11,6 +11,8 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule\CompareRule;
 
 /**
+ * The field's date must come after the control field's date ('dateGt').
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class DateGtRule extends CompareRule
@@ -19,13 +21,21 @@ class DateGtRule extends CompareRule
     public string $message = 'Field date value <= Control date value';
     public ?FormError $errorCode = FormError::DATE_NOT_GT;
 
+    /**
+     * Passes when the field is empty, or the control value is missing, '' or does
+     * not parse.
+     *
+     * @throws InvalidException FormError::INVALID_DATE when the field's date does not
+     *                          parse; the rule's code when it is not after the control date
+     */
     public function execute(FieldInterface $field, FormData $data): void
     {
         if (false === $field->isEmpty()) {
             $value1 = $data->get($field->getName());
             $value2 = $data->get($this->compareTo);
 
-            if ('' !== $value2) {
+            // a control field missing from the data is no date (Carbon would read null as now)
+            if (null !== $value2 && '' !== $value2) {
                 $date1 = $this->toDate($value1);
                 if (null === $date1) {
                     throw new InvalidException(FormError::INVALID_DATE->value, FormError::INVALID_DATE);

@@ -8,6 +8,9 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule\PatternRule;
 
 /**
+ * A password policy ('password'). It has no pattern of its own: a Password field
+ * sets the one built from its policy.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class PasswordRule extends PatternRule

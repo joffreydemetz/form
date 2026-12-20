@@ -11,6 +11,8 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule\CompareRule;
 
 /**
+ * The field's value must be less than the control field's value ('lt'), both cast to int.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class LtRule extends CompareRule
@@ -19,6 +21,12 @@ class LtRule extends CompareRule
     public string $message = 'Field integer value >= Control integer value';
     public ?FormError $errorCode = FormError::NOT_LESS_THAN;
 
+    /**
+     * Passes when the field is empty. A decimal is cut to its integer part, a missing
+     * control value counts as 0.
+     *
+     * @throws InvalidException when the value is not less
+     */
     public function execute(FieldInterface $field, FormData $data): void
     {
         if (false === $field->isEmpty()) {

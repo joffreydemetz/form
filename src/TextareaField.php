@@ -7,7 +7,8 @@ namespace JDZ\Form;
 use JDZ\Form\Field;
 
 /**
- * Abstract Textarea field
+ * The base of a <textarea>: its placeholder, size and maxlength. The value is
+ * rendered as the content.
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
@@ -19,30 +20,47 @@ abstract class TextareaField extends Field
     public int $cols = 0;
     public int $rows = 0;
 
+    /**
+     * The `placeholder` attribute; also the static text of an empty field.
+     */
     public function setPlaceholder(string $placeholder): static
     {
         $this->placeholder = $placeholder;
         return $this;
     }
 
+    /**
+     * The `maxlength` attribute; 0 renders none. Server side, a longer content is cut to that many characters.
+     */
     public function setMaxlength(int $maxlength): static
     {
         $this->maxlength = $maxlength;
         return $this;
     }
 
+    /**
+     * The `cols` attribute; 0 renders none.
+     */
     public function setCols(int $cols): static
     {
         $this->cols = $cols;
         return $this;
     }
 
+    /**
+     * The `rows` attribute; 0 renders none.
+     */
     public function setRows(int $rows): static
     {
         $this->rows = $rows;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds `content`: the value, raw.
+     */
     public function toData(): array
     {
         $data = parent::toData();
@@ -52,6 +70,9 @@ abstract class TextareaField extends Field
         return $data;
     }
 
+    /**
+     * The value as text, or the placeholder when there is none.
+     */
     public function toStatic(): string
     {
         $value = parent::toStatic();
@@ -74,6 +95,9 @@ abstract class TextareaField extends Field
         return parent::validate($data);
     }
 
+    /**
+     * Adds `placeholder`, `cols`, `rows` and `maxlength` when set.
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();

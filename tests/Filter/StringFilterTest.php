@@ -139,4 +139,15 @@ class StringFilterTest extends TestCase
             'a comparison' => ['a < b', 'a &lt; b'],
         ];
     }
+
+    public function testTrimsAFormFeedOnEveryPhpVersion(): void
+    {
+        // PHP 8.6 trim() strips "\f" by default; the explicit list gives 8.2 to 8.5 the same result
+        $field = new Text('test');
+        $data = new FormData(['test' => "\f hello \f"]);
+
+        $this->filter->execute($field, $data);
+
+        $this->assertSame('hello', $data->get('test'));
+    }
 }

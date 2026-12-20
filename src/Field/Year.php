@@ -6,6 +6,8 @@ namespace JDZ\Form\Field;
 use JDZ\Form\Field\Date;
 
 /**
+ * A year, as an <input type="number">: stored, rendered and shown as "YYYY".
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Year extends Date

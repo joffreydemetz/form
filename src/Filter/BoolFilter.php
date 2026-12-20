@@ -6,12 +6,18 @@ namespace JDZ\Form\Filter;
 use JDZ\Form\Filter;
 
 /**
+ * A boolean ('bool'): the trimmed value cast to bool, so "0", "" and a blank
+ * string are false, any other string ("no" included) is true.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class BoolFilter extends Filter
 {
     public string $name = 'bool';
 
+    /**
+     * @param mixed $value
+     */
     protected function clean($value): mixed
     {
         $value = parent::clean($value);

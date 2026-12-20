@@ -12,6 +12,16 @@ use JDZ\Form\FormError;
 use JDZ\Form\FormRow;
 use JDZ\Form\FormValidationError;
 
+/**
+ * A row of checkboxes (or radios): Checkbox items posted under the row's name,
+ * as a list by default (array name on).
+ *
+ * The row has no field: it reads the checked values from the data itself. It is
+ * not filtered, and its validation only checks that a required row has something
+ * checked.
+ *
+ * @author Joffrey Demetz <joffrey.demetz@gmail.com>
+ */
 class Checkboxes extends FormRow implements CheckboxesInterface
 {
     protected string $renderer = 'checkboxes';
@@ -25,71 +35,110 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     protected array $checkedList = [];
     protected string $requiredErrorMessage = 'This field is required';
 
+    /**
+     * {@inheritDoc}
+     */
     public function getBoxes(): string
     {
         return $this->boxes;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setBoxes(string $boxes): static
     {
         $this->boxes = $boxes;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function isVertical(): bool
     {
         return $this->vertical;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getNbCols(): int
     {
         return $this->nbCols;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getMaxSelection(): int
     {
         return $this->maxSelection;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getList(): array
     {
         return $this->list;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getCheckedList(): array
     {
         return $this->checkedList;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function isDisabledAtTheEnd(): bool
     {
         return $this->disabledAtTheEnd;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setNbCols(int $nbCols = 1): static
     {
         $this->nbCols = $nbCols;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setList(array $list = []): static
     {
         $this->list = $list;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setRequiredErrorMessage(string $message): static
     {
         $this->requiredErrorMessage = $message;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function setMaxSelection(int $maxSelection = 0): static
     {
         $this->maxSelection = $maxSelection;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function areDisabled(array $list = []): static
     {
         foreach ($this->list as $item) {
@@ -98,18 +147,27 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function withDisabledAtTheEnd(bool $disabledAtTheEnd = true): static
     {
         $this->disabledAtTheEnd = $disabledAtTheEnd;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function withVertical(bool $vertical = true): static
     {
         $this->vertical = $vertical;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function addItem(Checkbox $item): static
     {
         $item
@@ -120,6 +178,11 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         return $this;
     }
 
+    /**
+     * Reads the checked values from the data (a list, or a comma-separated string or
+     * a number; null, '' and [] check nothing, "0" is a value) and checks the matching items,
+     * compared as strings. Without the array name, only the first value is kept.
+     */
     public function onFillValues(FormData $data): void
     {
         $checked = $data->get($this->getName());
@@ -128,7 +191,8 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         if (null === $checked || '' === $checked || [] === $checked) {
             $checked = [];
         } elseif (!is_array($checked)) {
-            $checked = explode(',', $checked);
+            // a number set by code (a TINYINT read as an int) reads as its string
+            $checked = explode(',', (string)$checked);
         }
 
         $this->checkedList = array_values($checked);
@@ -142,6 +206,10 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         }
     }
 
+    /**
+     * Fails only when the row is required and nothing is checked; the error carries
+     * FormError::REQUIRED and the label in bold.
+     */
     public function validate(FormData $data): bool
     {
         $this->errors = [];
@@ -158,6 +226,12 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds `boxes`, `list` (each item's data, disabled ones last when asked), and
+     * `vertical`, `nbCols` (more than 1) and `maxSelection` when set.
+     */
     public function toData(): array
     {
         if ('' !== $this->prefix) {
@@ -188,11 +262,19 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         return $data;
     }
 
+    /**
+     * The message of a required row with nothing checked.
+     */
     protected function getRequiredErrorMessage(): string
     {
         return $this->requiredErrorMessage;
     }
 
+    /**
+     * Each item's renderer data; the disabled items last when asked.
+     *
+     * @return list<array<string, mixed>>
+     */
     protected function toDataList(): array
     {
         $list = [];
@@ -213,11 +295,17 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         return $list;
     }
 
+    /**
+     * The labels of the checked items, comma-separated.
+     */
     protected function toStatic(): string
     {
         return $this->readableValue();
     }
 
+    /**
+     * The labels of the checked items, comma-separated; '' when none is checked.
+     */
     protected function readableValue(): string
     {
         $readable = [];
@@ -231,6 +319,10 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         return $readable ? implode(', ', $readable) : '';
     }
 
+    /**
+     * Adds the `vertical` class, or `data-cols` and `data-max-selection` for a
+     * horizontal list, and the boxes class ('checkbox' or 'radio') unless readonly.
+     */
     protected function renderAttrs(): array
     {
         if (true === $this->vertical) {
@@ -251,6 +343,9 @@ class Checkboxes extends FormRow implements CheckboxesInterface
         return parent::renderAttrs();
     }
 
+    /**
+     * Passes the row's array-name flag to each item, on or off.
+     */
     protected function bubbleFieldConfig(): void
     {
         // both ways: withArrayName(false) may come after the items were added

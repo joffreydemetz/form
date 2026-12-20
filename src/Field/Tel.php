@@ -7,6 +7,9 @@ use JDZ\Form\FormData;
 use JDZ\Form\InputField;
 
 /**
+ * An <input type="tel">: digits and + . - ( ), 7 to 15 of them. Cleaned by
+ * TelFilter, checked by TelRule on the field's pattern.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Tel extends InputField
@@ -18,6 +21,11 @@ class Tel extends InputField
     public string $errorMessage = 'Invalid phone number';
     public int $maxlength = 15;
     
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a TelFilter.
+     */
     public function init(): void
     {
         parent::init();
@@ -29,6 +37,12 @@ class Tel extends InputField
         /* @TODO LOAD pattern with i18nPhone */
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a TelRule first, on the field's pattern and with its error message, unless
+     * a 'tel' rule is set.
+     */
     public function validate(FormData $data): bool
     {
         if (!isset($this->rules['tel'])) {

@@ -18,6 +18,9 @@ class Month extends Date
     protected string $formatOutput = 'Y-m';
     protected string $formatReadable = 'm/Y';
 
+    /**
+     * Reads "2024-06", what the input posts, as the month's first day.
+     */
     protected function sanitizeInputValueDate(?string $value): ?string
     {
         if ($value && preg_match('/^(\d{4})-(\d{2})$/', $value, $m)) {

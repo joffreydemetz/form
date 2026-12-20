@@ -6,12 +6,19 @@ namespace JDZ\Form\Filter;
 use JDZ\Form\Filter;
 
 /**
+ * A time of day ('time'): "HH:MM", or null when there is none.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class TimeFilter extends Filter
 {
     public string $name = 'time';
 
+    /**
+     * See read().
+     *
+     * @param mixed $value
+     */
     public function clean($value): mixed
     {
         return self::read(parent::clean($value));
@@ -28,7 +35,7 @@ class TimeFilter extends Filter
             return null;
         }
 
-        if (1 !== \preg_match('/^([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?$/', \trim($value), $m)) {
+        if (1 !== \preg_match('/^([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?$/', \trim($value, self::WHITESPACE), $m)) {
             return null;
         }
 

@@ -20,6 +20,8 @@ class DateGtRuleTest extends RuleTestCase
         return [
             'later' => ['2024-12-31', ['start' => '2024-01-01']],
             'no control date' => ['2024-01-01', ['start' => '']],
+            // it used to be compared with the current time
+            'control field missing' => ['2020-01-01'],
             'empty (not checked)' => ['', ['start' => '2024-01-01']],
         ];
     }

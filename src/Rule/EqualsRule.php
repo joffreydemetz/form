@@ -11,6 +11,9 @@ use JDZ\Form\FormError;
 use JDZ\Form\Rule\CompareRule;
 
 /**
+ * The field's value must be the control field's value ('equals'), compared
+ * strictly: a password and its confirmation.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class EqualsRule extends CompareRule
@@ -19,6 +22,11 @@ class EqualsRule extends CompareRule
     public string $message = 'Values do not match';
     public ?FormError $errorCode = FormError::VALUES_NOT_EQUAL;
 
+    /**
+     * Passes when the field is empty.
+     *
+     * @throws InvalidException when the two values differ (type included)
+     */
     public function execute(FieldInterface $field, FormData $data): void
     {
         if (false === $field->isEmpty()) {

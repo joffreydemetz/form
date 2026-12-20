@@ -44,7 +44,7 @@ $ageField->init();
 $ageField->setMin(18);
 $ageField->setMax(120);
 $ageRow->setField($ageField);
-$form->addField($ageRow);
+$form->addFormRow($ageRow);
 
 $data = new FormData(['age' => '25']);
 $form->setData($data);
@@ -75,8 +75,6 @@ echo "\n--- Time Field ---\n";
 
 $timeField = new Time('start_time');
 $timeField->init();
-$timeField->setMin('08:00');
-$timeField->setMax('18:00');
 $timeField->setValue('14:30');
 
 echo "Start time: " . $timeField->value . "\n";
@@ -152,7 +150,7 @@ $honeypotRow = new FormRow('website_url');
 $honeypotField = new Text('website_url');
 $honeypotField->addRule(new BotRule());
 $honeypotRow->setField($honeypotField);
-$form2->addField($honeypotRow);
+$form2->addFormRow($honeypotRow);
 
 // Legitimate user (empty honeypot)
 $legitimateData = new FormData(['website_url' => '']);
@@ -168,7 +166,7 @@ $honeypotField2 = new Text('website_url');
 $honeypotField2->addRule(new BotRule());
 $honeypotField2->setValue('spam-content');
 $honeypotRow2->setField($honeypotField2);
-$form3->addField($honeypotRow2);
+$form3->addFormRow($honeypotRow2);
 
 $botData = new FormData(['website_url' => 'spam-content']);
 $form3->setData($botData);
@@ -185,7 +183,7 @@ $minRow = new FormRow('min_value');
 $minField = new Number('min_value');
 $minField->init();
 $minRow->setField($minField);
-$form4->addField($minRow);
+$form4->addFormRow($minRow);
 
 $maxRow = new FormRow('max_value');
 $maxField = new Number('max_value');
@@ -194,7 +192,7 @@ $gtRule = new GtRule('Max must be greater than min');
 $gtRule->setCompareTo('min_value');
 $maxField->addRule($gtRule);
 $maxRow->setField($maxField);
-$form4->addField($maxRow);
+$form4->addFormRow($maxRow);
 
 $rangeData = new FormData(['min_value' => '10', 'max_value' => '50']);
 $form4->setData($rangeData);
@@ -231,11 +229,11 @@ $customRule->setCallback(function ($field, $data, $message) {
 });
 $slugField->addRule($customRule);
 $slugRow->setField($slugField);
-$form5->addField($slugRow);
+$form5->addFormRow($slugRow);
 
 $slugData = new FormData(['slug' => 'My Blog Post Title!']);
 $form5->setData($slugData);
 $form5->submit();
 
 echo "Slug: '" . $slugData->get('slug') . "'\n";
-echo "Valid: " . (empty($form5->errors) ? 'YES' : 'NO') . "\n";
+echo "Valid: " . (empty($form5->getErrors()) ? 'YES' : 'NO') . "\n";

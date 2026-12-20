@@ -20,6 +20,8 @@ class DateLtRuleTest extends RuleTestCase
         return [
             'earlier' => ['2024-01-01', ['end' => '2024-12-31']],
             'no control date' => ['2025-01-01', ['end' => '']],
+            // it used to be compared with the current time
+            'control field missing' => ['2999-01-01'],
             'empty (not checked)' => ['', ['end' => '2024-01-01']],
         ];
     }

@@ -6,12 +6,21 @@ namespace JDZ\Form\Filter;
 use JDZ\Form\Filter;
 
 /**
+ * A hex colour ('color'): "#RRGGBB", upper case.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class ColorFilter extends Filter
 {
     public string $name = 'color';
 
+    /**
+     * Tags and the leading "#" are stripped and the digits upper-cased; a 3-digit
+     * shorthand is expanded (ABC -> #AABBCC), anything that is not 3 or 6 hex digits
+     * gives "#000000". No value gives ''.
+     *
+     * @param mixed $value
+     */
     public function clean($value): mixed
     {
         $value = parent::clean($value);

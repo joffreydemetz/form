@@ -6,7 +6,7 @@ namespace JDZ\Form\Field;
 use JDZ\Form\SelectField;
 
 /**
- * Select Field
+ * A <select> (see SelectField).
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */

@@ -9,7 +9,7 @@ use JDZ\Form\FormData;
 use JDZ\Form\Rule\MaxlengthRule;
 
 /**
- * Abstract Input field
+ * The base of an <input>: its type, placeholder, pattern and maxlength.
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
@@ -27,24 +27,40 @@ abstract class InputField extends Field
     protected bool $truncatesToMaxlength = true;
     protected string $renderer = 'input';
 
+    /**
+     * The `placeholder` attribute; also the static text of an empty field.
+     */
     public function setPlaceholder(string $placeholder): static
     {
         $this->placeholder = $placeholder;
         return $this;
     }
 
+    /**
+     * The `pattern` attribute. Checked server side only by the types that build a
+     * rule from it (Tel, Color, Password).
+     */
     public function setPattern(string $pattern): static
     {
         $this->pattern = $pattern;
         return $this;
     }
 
+    /**
+     * The `maxlength` attribute; 0 renders none. Server side, a longer value is cut
+     * to that many characters, unless the type opts out (a Password).
+     */
     public function setMaxlength(int $maxlength): static
     {
         $this->maxlength = $maxlength;
         return $this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * With a maxlength, a MaxlengthRule runs first: it cuts the value, it never fails.
+     */
     public function validate(FormData $data): bool
     {
         if ($this->truncatesToMaxlength && $this->maxlength > 0 && !isset($this->rules['maxlength'])) {
@@ -54,6 +70,9 @@ abstract class InputField extends Field
         return parent::validate($data);
     }
 
+    /**
+     * The value as text, or the placeholder when there is none.
+     */
     public function toStatic(): string
     {
         $value = parent::toStatic();
@@ -63,6 +82,9 @@ abstract class InputField extends Field
         return $value;
     }
 
+    /**
+     * Adds `type`, `value` (raw; '' for null), and `placeholder`, `pattern` and `maxlength` when set.
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();

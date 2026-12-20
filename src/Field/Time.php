@@ -8,6 +8,8 @@ use JDZ\Form\Filter\TimeFilter;
 use JDZ\Form\InputField;
 
 /**
+ * An <input type="time">: the value is "HH:MM", or null when there is none.
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Time extends InputField
@@ -17,6 +19,11 @@ class Time extends InputField
     public string $min = '';
     public string $max = '';
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a TimeFilter.
+     */
     public function init(): void
     {
         parent::init();
@@ -28,12 +35,19 @@ class Time extends InputField
 
     /**
      * "HH:MM", or null when there is no readable time (D20).
+     *
+     * @param mixed $value a string such as "9:30", "09:30" or "18:00:00"; any other type stores null
      */
     public function setValue($value): static
     {
         return parent::setValue(TimeFilter::read(\is_string($value) ? $value : null));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Adds a TimeRule first, unless a 'time' rule is set.
+     */
     public function validate(\JDZ\Form\FormData $data): bool
     {
         if (!isset($this->rules['time'])) {
@@ -43,11 +57,17 @@ class Time extends InputField
         return parent::validate($data);
     }
 
+    /**
+     * The time as "HH:MM"; '' when there is none.
+     */
     public function toStatic(): string
     {
         return $this->readableValue();
     }
 
+    /**
+     * Renders `value`, and `min` and `max` when they read as a time, as "HH:MM".
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();
@@ -65,6 +85,9 @@ class Time extends InputField
         return $attrs;
     }
 
+    /**
+     * The value as "HH:MM"; '' when it is no time.
+     */
     protected function readableValue(): string
     {
         return TimeFilter::read($this->value) ?? '';

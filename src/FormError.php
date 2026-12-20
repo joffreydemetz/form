@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace JDZ\Form;
 
+/**
+ * The validation error codes. Each case's value is its default English message.
+ *
+ * @author Joffrey Demetz <joffrey.demetz@gmail.com>
+ */
 enum FormError: string
 {
     case REQUIRED           = 'This field is required';

@@ -6,6 +6,9 @@ namespace JDZ\Form\Field;
 use JDZ\Form\Field\Date;
 
 /**
+ * An <input type="datetime-local">: the browser posts "2024-06-15T10:30", the value
+ * is stored as "2024-06-15 10:30:00" and shown as "15/06/2024 10:30".
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Datetime extends Date
@@ -17,6 +20,9 @@ class Datetime extends Date
     protected string $formatOutput = 'Y-m-d\TH:i';
     protected string $formatReadable = 'd/m/Y H:i';
 
+    /**
+     * Reads the "T" form an input posts, with or without seconds, as "Y-m-d H:i:s".
+     */
     protected function sanitizeInputValueDate(?string $value): ?string
     {
         if ($value) {

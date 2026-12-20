@@ -36,7 +36,7 @@ $nameField = new Text('name');
 $nameField->setPlaceholder('John Doe')
     ->setMaxlength(100);
 $nameRow->setField($nameField);
-$form->addField($nameRow);
+$form->addFormRow($nameRow);
 
 // Email field
 $emailRow = new FormRow('email');
@@ -46,7 +46,7 @@ $emailField = new Email('email');
 $emailField->init();
 $emailField->setPlaceholder('john@example.com');
 $emailRow->setField($emailField);
-$form->addField($emailRow);
+$form->addFormRow($emailRow);
 
 // Message field
 $messageRow = new FormRow('message');
@@ -57,14 +57,14 @@ $messageField->setPlaceholder('Your message here...')
     ->setRows(6)
     ->setMaxlength(2000);
 $messageRow->setField($messageField);
-$form->addField($messageRow);
+$form->addFormRow($messageRow);
 
 // Hidden field (outside fieldset)
 $hiddenRow = new \JDZ\Form\FormRow\Hidden('form_token');
 $hiddenField = new Hidden('form_token');
 $hiddenField->setValue('abc123');
 $hiddenRow->setField($hiddenField);
-$form->addField($hiddenRow);
+$form->addFormRow($hiddenRow);
 
 // Submit button
 $submit = new FormButton('submit');
@@ -105,7 +105,7 @@ if ($isValid) {
     echo "Message: " . $postData->get('message') . "\n";
 } else {
     echo "Form has errors:\n";
-    foreach ($form->errors as $error) {
+    foreach ($form->getErrors() as $error) {
         echo "  - " . $error . "\n";
     }
 }
@@ -120,7 +120,7 @@ $nameRow2 = new FormRow('name');
 $nameRow2->withRequired();
 $nameRow2->setLabelText('Name');
 $nameRow2->setField(new Text('name'));
-$form2->addField($nameRow2);
+$form2->addFormRow($nameRow2);
 
 $emailRow2 = new FormRow('email');
 $emailRow2->withRequired();
@@ -128,7 +128,7 @@ $emailRow2->setLabelText('Email');
 $emailField2 = new Email('email');
 $emailField2->init();
 $emailRow2->setField($emailField2);
-$form2->addField($emailRow2);
+$form2->addFormRow($emailRow2);
 
 $invalidData = new FormData([
     'name' => '',
@@ -140,7 +140,7 @@ $isValid = $form2->submit();
 
 if (!$isValid) {
     echo "Form correctly rejected invalid data:\n";
-    foreach ($form2->errors as $error) {
+    foreach ($form2->getErrors() as $error) {
         echo "  - " . $error . "\n";
     }
 }

@@ -91,4 +91,17 @@ class BooleanRowTest extends TestCase
         $this->assertTrue($row->validate($data));
         $this->assertSame('No', $row->toData()['staticValue']);
     }
+
+    public function testAnIntZeroFromTheDatabaseChecksNo(): void
+    {
+        // a TINYINT column read as an int: it used to be a TypeError
+        $row = new Boolean('published');
+
+        $row->onFillValues(new FormData(['published' => 0]));
+
+        $this->assertSame(['0'], $row->getCheckedList());
+        [$yes, $no] = $row->getList();
+        $this->assertFalse($yes->checked);
+        $this->assertTrue($no->checked);
+    }
 }

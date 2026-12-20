@@ -56,4 +56,20 @@ class MaxlengthRuleTest extends TestCase
         $this->assertSame('éléph', $data->get('test'), 'cut after five characters, never inside one');
         $this->assertTrue(mb_check_encoding($data->get('test'), 'UTF-8'));
     }
+
+    public function testCutsEachValueOfAnArrayNameInput(): void
+    {
+        // like the HTML maxlength on each input[name="test[]"]; it used to be a TypeError
+        $rule = new MaxlengthRule();
+        $field = new Text('test');
+        $field->setMaxlength(3);
+        $field->withArrayName();
+        $field->setValue(['abcdef', 'ab', 7]);
+        $data = new FormData(['test' => ['abcdef', 'ab', 7]]);
+
+        $rule->execute($field, $data);
+
+        $this->assertSame(['abc', 'ab', 7], $data->get('test'));
+        $this->assertSame(['abc', 'ab', 7], $field->getValue());
+    }
 }

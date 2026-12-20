@@ -219,6 +219,7 @@ class NumberFieldTest extends TestCase
             'empty string' => [''],
             'null' => [null],
             'blank' => ['   '],
+            'form feed' => ["\f"],
         ];
     }
 

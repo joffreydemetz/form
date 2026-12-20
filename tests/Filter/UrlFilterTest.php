@@ -57,4 +57,16 @@ class UrlFilterTest extends TestCase
 
         $this->assertStringStartsWith('https://', $data->get('test'));
     }
+
+    public function testKeepsAnUnparsableUrlForTheRuleToReject(): void
+    {
+        // parse_url() gives false for "http:///x": it used to be a TypeError (a 500 on submit)
+        $field = new Text('test');
+        $data = new FormData(['test' => 'http:///x']);
+
+        $this->filter->execute($field, $data);
+
+        $this->assertSame('http:///x', $data->get('test'));
+        $this->assertFalse(\JDZ\Form\Rule\UrlRule::isUrl($data->get('test')));
+    }
 }

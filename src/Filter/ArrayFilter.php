@@ -29,6 +29,15 @@ class ArrayFilter extends StringFilter
         $data->set($field->getName(), $value);
     }
 
+    /**
+     * A list of non-empty strings: a non-list value is split on commas, each member
+     * is cleaned like a string, nested lists and empty members are dropped.
+     * null and '' give [].
+     *
+     * @param mixed $value
+     *
+     * @return list<string>
+     */
     protected function clean($value): mixed
     {
         if (null === $value || '' === $value) {

@@ -41,6 +41,9 @@ class Image extends Text
         return $this;
     }
 
+    /**
+     * Let the user pick several media; the paths are posted comma-joined.
+     */
     public function withMultipleSelection(bool $multipleSelection = true): static
     {
         $this->multipleSelection = $multipleSelection;
@@ -72,6 +75,10 @@ class Image extends Text
         return $this;
     }
 
+    /**
+     * Adds the `data-media-*` attributes of the picker; none on a readonly or
+     * disabled field, which stays a plain text input.
+     */
     protected function renderAttrs(): array
     {
         $attrs = parent::renderAttrs();

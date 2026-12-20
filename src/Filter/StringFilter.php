@@ -6,12 +6,20 @@ namespace JDZ\Form\Filter;
 use JDZ\Form\Filter;
 
 /**
+ * Plain text ('string'): the filter every field has.
+ *
+ * Config: `authTags`, the tag names kept (['b', 'i']; none by default), and
+ * `emptyString`, the value returned for nothing ('' by default).
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class StringFilter extends Filter
 {
     public string $name = 'string';
 
+    /**
+     * @param array{authTags?: list<string>, emptyString?: mixed} $config
+     */
     public function __construct(array $config = [])
     {
         $config = array_merge([
@@ -22,6 +30,14 @@ class StringFilter extends Filter
         parent::__construct($config);
     }
 
+    /**
+     * The value as a trimmed string, parsed as HTML: <script> blocks are dropped and
+     * the other tags stripped (but `authTags`). The text comes back HTML-encoded:
+     * "&" and "<" as &amp; and &lt;. null and numbers are cast; nothing gives
+     * `emptyString`, "0" is kept.
+     *
+     * @param mixed $value
+     */
     protected function clean($value): mixed
     {
         // a missing value (null) or a number is cleaned as a string

@@ -77,4 +77,14 @@ class TimeFilterTest extends TestCase
 
         $this->assertSame('23:59', $data->get('test'));
     }
+
+    public function testTrimsAFormFeedOnEveryPhpVersion(): void
+    {
+        $field = new Text('test');
+        $data = new FormData(['test' => "\f14:30\f"]);
+
+        $this->filter->execute($field, $data);
+
+        $this->assertSame('14:30', $data->get('test'));
+    }
 }

@@ -19,6 +19,9 @@ class Week extends Date
     protected string $formatOutput = 'o-\WW';
     protected string $formatReadable = 'o \W-W';
 
+    /**
+     * Reads "2024-W24", what the input posts, as that ISO week's Monday.
+     */
     protected function sanitizeInputValueDate(?string $value): ?string
     {
         if ($value && preg_match('/^(\d{4})-W(\d{2})$/', $value, $m)) {
