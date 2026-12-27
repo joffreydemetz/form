@@ -14,5 +14,5 @@ use JDZ\Form\Field\Checkbox;
 class Radio extends Checkbox
 {
     protected string $renderer = 'radio';
-    public string $type = 'radio';
+    public protected(set) string $type = 'radio';
 }

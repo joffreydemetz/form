@@ -17,11 +17,11 @@ use JDZ\Form\InputField;
  */
 class Checkbox extends InputField
 {
-    public string $type = 'checkbox';
-    public string $label = '';
-    public string $tip = '';
-    public bool $checked = false;
-    public bool $immutable = true;
+    public protected(set) string $type = 'checkbox';
+    public protected(set) string $label = '';
+    public protected(set) string $tip = '';
+    public protected(set) bool $checked = false;
+    public protected(set) bool $immutable = true;
     protected string $renderer = 'checkbox';
 
     /**

@@ -14,7 +14,7 @@ use JDZ\Form\Filter;
  */
 class DateFilter extends Filter
 {
-    public string $name = 'date';
+    public protected(set) string $name = 'date';
 
     /**
      * A date field reads what its own input posts (a month "2024-06", a week
@@ -49,10 +49,8 @@ class DateFilter extends Filter
      * "1000-01-01") or a value that does not parse in that format. A datetime-local
      * value is read as "Y-m-d H:i:s". An out-of-range day or month rolls over, as
      * Carbon does ("2024-02-30" gives "2024-03-01").
-     *
-     * @param mixed $value
      */
-    public function clean($value): mixed
+    public function clean(mixed $value): mixed
     {
         if (!$value) {
             return '';
@@ -70,7 +68,7 @@ class DateFilter extends Filter
             return '';
         }
 
-        if (false === $test) {
+        if (null === $test) {
             return '';
         }
 

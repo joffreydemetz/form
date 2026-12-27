@@ -15,8 +15,8 @@ use JDZ\Form\Rule\PatternRule;
  */
 class DateRule extends PatternRule
 {
-    public string $name = 'date';
-    public string $pattern = '^([0-9]{4}-[0-9]{2}-[0-9]{2})(\s+[0-9]{2}:[0-9]{2}(:[0-9]{2})?)?$';
-    public string $message = 'Invalid date';
-    public ?FormError $errorCode = FormError::INVALID_DATE;
+    public protected(set) string $name = 'date';
+    public protected(set) string $pattern = '^([0-9]{4}-[0-9]{2}-[0-9]{2})(\s+[0-9]{2}:[0-9]{2}(:[0-9]{2})?)?$';
+    public protected(set) string $message = 'Invalid date';
+    public protected(set) ?FormError $errorCode = FormError::INVALID_DATE;
 }

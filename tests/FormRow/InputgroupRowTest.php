@@ -255,22 +255,6 @@ class InputgroupRowTest extends TestCase
         ], $this->errorSummary($row));
     }
 
-    public function testAPartErrorGivenAsAPlainStringIsLabelledToo(): void
-    {
-        $code = new class ('code') extends Text {
-            public function validate(FormData $data): bool
-            {
-                $this->errors = ['Unknown code'];
-                return false;
-            }
-        };
-        $row = new Inputgroup('voucher');
-        $row->setLabelText('Voucher')->addPart($code);
-
-        $this->assertFalse($row->validate(new FormData(['code' => 'X'])));
-        $this->assertSame(['<strong>Voucher</strong>: Unknown code'], $row->getErrors());
-    }
-
     public function testADisabledPartIsErasedFromTheDataAndSkipped(): void
     {
         $street = $this->textField('street');
@@ -385,7 +369,7 @@ class InputgroupRowTest extends TestCase
     private function textField(string $name): Text
     {
         $field = new Text($name);
-        $field->uid = 'f-' . $name;
+        $field->setUid('f-' . $name);
         return $field;
     }
 }

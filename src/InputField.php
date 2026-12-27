@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JDZ\Form;
 
+use JDZ\Form\Contract\MaxlengthInterface;
 use JDZ\Form\Field;
 use JDZ\Form\FormData;
 use JDZ\Form\Rule\MaxlengthRule;
@@ -13,12 +14,12 @@ use JDZ\Form\Rule\MaxlengthRule;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-abstract class InputField extends Field
+abstract class InputField extends Field implements MaxlengthInterface
 {
-    public string $type = 'text';
-    public string $placeholder = '';
-    public string $pattern = '';
-    public int $maxlength = 0;
+    public protected(set) string $type = 'text';
+    public protected(set) string $placeholder = '';
+    public protected(set) string $pattern = '';
+    public protected(set) int $maxlength = 0;
 
     /**
      * Server side, an over-long value is cut to maxlength (MaxlengthRule).
@@ -58,6 +59,14 @@ abstract class InputField extends Field
 
     /**
      * {@inheritDoc}
+     */
+    public function getMaxlength(): int
+    {
+        return $this->maxlength;
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * With a maxlength, a MaxlengthRule runs first: it cuts the value, it never fails.
      */
@@ -91,7 +100,7 @@ abstract class InputField extends Field
 
         $attrs['type'] = $this->type;
         // raw: the renderer escapes every attribute, once (D18)
-        $attrs['value'] = (null !== $this->value) ? (string) $this->value : '';
+        $attrs['value'] = \is_array($this->value) ? implode(',', $this->value) : (string) ($this->value ?? '');
 
         if ('' !== $this->placeholder) {
             $attrs['placeholder'] = $this->placeholder;

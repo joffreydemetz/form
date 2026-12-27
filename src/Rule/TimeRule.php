@@ -14,10 +14,10 @@ use JDZ\Form\Rule\PatternRule;
  */
 class TimeRule extends PatternRule
 {
-    public string $name = 'time';
-    public string $pattern = '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$';
-    public string $message = 'Invalid time';
-    public ?FormError $errorCode = FormError::INVALID_TIME;
+    public protected(set) string $name = 'time';
+    public protected(set) string $pattern = '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$';
+    public protected(set) string $message = 'Invalid time';
+    public protected(set) ?FormError $errorCode = FormError::INVALID_TIME;
 
     /**
      * The pattern, and a real time: 25:00 matches two digits but is none.

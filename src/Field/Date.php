@@ -20,10 +20,10 @@ use Carbon\Carbon;
  */
 class Date extends InputField
 {
-    public string $type = 'date';
-    public string $pattern = '[0-9]{4}-[0-9]{2}-[0-9]{2}';
-    public string $min = '';
-    public string $max = '';
+    public protected(set) string $type = 'date';
+    public protected(set) string $pattern = '[0-9]{4}-[0-9]{2}-[0-9]{2}';
+    public protected(set) string $min = '';
+    public protected(set) string $max = '';
     protected string $tz = 'UTC';
     protected string $formatInput = 'Y-m-d';
     protected string $formatOutput = 'Y-m-d';
@@ -38,7 +38,7 @@ class Date extends InputField
             $this->setTimezone($config['tz']);
         }
 
-        parent::__construct($name, $config);
+        parent::__construct($name);
     }
 
     /**
@@ -91,11 +91,11 @@ class Date extends InputField
      * ("0000-00-00", "1000-01-01") gives ''. An out-of-range day rolls over ("2024-02-30"
      * gives "2024-03-01").
      *
-     * @param string|null $value another type throws a TypeError
+     * @param mixed $value a number is read as its text; another type gives ''
      */
     public function setValue(mixed $value): static
     {
-        return parent::setValue($this->sanitizeInputValueDate($value));
+        return parent::setValue($this->sanitizeInputValueDate(\is_scalar($value) && !\is_bool($value) ? (string) $value : null));
     }
 
     /**

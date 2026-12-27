@@ -35,6 +35,7 @@ class FormRow extends Element implements FormRowInterface
     protected bool $labelOnTop = false;
     protected bool $arrayName = false;
     protected bool $offset = false;
+    /** @var list<FormValidationError> */
     protected array $errors = [];
     protected ?FormFieldsetInterface $fieldset = null;
     protected ?FieldInterface $field = null;
@@ -225,7 +226,7 @@ class FormRow extends Element implements FormRowInterface
     /**
      * {@inheritDoc}
      */
-    public function setValue($value): static
+    public function setValue(mixed $value): static
     {
         if ($this->field) {
             $this->field->setValue($value);
@@ -245,11 +246,11 @@ class FormRow extends Element implements FormRowInterface
     /**
      * {@inheritDoc}
      */
-    public function setFormRowPosition(int|string $position, string $direction = 'before'): static
+    public function setFormRowPosition(int|string $position): static
     {
         // outside a fieldset there is nothing to order, like the After/Before helpers
         if ($this->fieldset) {
-            $this->fieldset->setFormRowPosition($this->getName(), $position, $direction);
+            $this->fieldset->setFormRowPosition($this->getName(), $position);
         }
         return $this;
     }
@@ -369,6 +370,10 @@ class FormRow extends Element implements FormRowInterface
     public function onFillValues(FormData $data): void
     {
         if ($this->field) {
+            // before the value is read: a field posted as a list keeps a list
+            if (true === $this->arrayName) {
+                $this->field->withArrayName();
+            }
             $this->field->onFillValues($data);
         }
     }
@@ -381,7 +386,7 @@ class FormRow extends Element implements FormRowInterface
         // a row made static on purpose (withStatic()) stays static
         $this->static = true === $this->static
             || true === $this->disabled
-            || ($this->field && true === $this->field->disabled);
+            || ($this->field && true === $this->field->isDisabled());
         return true;
     }
 
@@ -412,15 +417,8 @@ class FormRow extends Element implements FormRowInterface
 
             if (false === $this->field->validate($data)) {
                 $label = $this->labelText ? '<strong>' . $this->labelText . '</strong>: ' : '';
-                foreach ($this->field->errors as $error) {
-                    if ($error instanceof FormValidationError) {
-                        $this->errors[] = new FormValidationError(
-                            $error->code,
-                            $label . $error->message,
-                        );
-                    } else {
-                        $this->errors[] = $label . $error;
-                    }
+                foreach ($this->field->getErrors() as $error) {
+                    $this->errors[] = new FormValidationError($error->code, $label . $error->message);
                 }
                 return false;
             }

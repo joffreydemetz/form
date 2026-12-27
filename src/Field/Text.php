@@ -13,5 +13,5 @@ use JDZ\Form\InputField;
  */
 class Text extends InputField
 {
-    public int $maxlength = 250;
+    public protected(set) int $maxlength = 250;
 }

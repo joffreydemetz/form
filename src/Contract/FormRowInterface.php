@@ -91,7 +91,7 @@ interface FormRowInterface
     /**
      * The errors of the last validation, each prefixed with the label in bold.
      *
-     * @return list<\JDZ\Form\FormValidationError|string>
+     * @return list<\JDZ\Form\FormValidationError>
      */
     public function getErrors(): array;
 
@@ -112,8 +112,6 @@ interface FormRowInterface
 
     /**
      * Passes the value to the row's field (see FieldInterface::setValue()); without a field, does nothing.
-     *
-     * @param mixed $value
      */
     public function setValue(mixed $value): static;
 
@@ -153,9 +151,8 @@ interface FormRowInterface
      * outside a fieldset, does nothing.
      *
      * @param int|string $position 'first' | 'last' | a 1-based position
-     * @param string     $direction kept for compatibility, unused
      */
-    public function setFormRowPosition(int|string $position, string $direction = 'before'): static;
+    public function setFormRowPosition(int|string $position): static;
 
     /**
      * Moves the row right after another row of its fieldset; outside a fieldset, does nothing.
@@ -198,6 +195,16 @@ interface FormRowInterface
     public function withLabelOnTop(bool $labelOnTop = true): static;
 
     /**
+     * Renders the tip before the field.
+     */
+    public function withTipOnTop(bool $tipOnTop = true): static;
+
+    /**
+     * Renders the value as text; the row stays static through onPrepare().
+     */
+    public function withStatic(bool $static = true): static;
+
+    /**
      * Posts the field as a list ("[]" added to its name).
      */
     public function withArrayName(bool $arrayName = true): static;
@@ -231,4 +238,11 @@ interface FormRowInterface
      * @return bool true when the field is valid (or there is none)
      */
     public function validate(FormData $data): bool;
+
+    /**
+     * The row and its field as its renderer consumes it. Every value is raw: the renderer escapes it.
+     *
+     * @return array<string, mixed>
+     */
+    public function toData(): array;
 }

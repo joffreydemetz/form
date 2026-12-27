@@ -17,9 +17,9 @@ use JDZ\Form\Rule\CompareRule;
  */
 class GtRule extends CompareRule
 {
-    public string $name = 'gt';
-    public string $message = 'Field integer value <= Control integer value';
-    public ?FormError $errorCode = FormError::NOT_GREATER_THAN;
+    public protected(set) string $name = 'gt';
+    public protected(set) string $message = 'Field integer value <= Control integer value';
+    public protected(set) ?FormError $errorCode = FormError::NOT_GREATER_THAN;
 
     /**
      * Passes when the field is empty. A decimal is cut to its integer part, a missing

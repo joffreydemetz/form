@@ -14,11 +14,11 @@ use JDZ\Renderer\Renderable;
 class SelectFieldOption extends Renderable
 {
     protected string $renderer = 'option';
-    public string $value;
-    public string $text;
-    public ?string $searchable = null;
-    public bool $selected;
-    public bool $disabled;
+    public protected(set) string $value;
+    public protected(set) string $text;
+    public protected(set) ?string $searchable = null;
+    public protected(set) bool $selected;
+    public protected(set) bool $disabled;
 
     /**
      * @param string $value the posted value; '' (or '0') for a placeholder

@@ -14,10 +14,10 @@ use JDZ\Form\InputField;
  */
 class Time extends InputField
 {
-    public string $type = 'time';
-    public string $pattern = '[0-9]{2}:[0-9]{2}';
-    public string $min = '';
-    public string $max = '';
+    public protected(set) string $type = 'time';
+    public protected(set) string $pattern = '[0-9]{2}:[0-9]{2}';
+    public protected(set) string $min = '';
+    public protected(set) string $max = '';
 
     /**
      * {@inheritDoc}
@@ -34,11 +34,29 @@ class Time extends InputField
     }
 
     /**
+     * The earliest time ("09:00"), rendered as the `min` attribute; the server does not check it.
+     */
+    public function setMin(string $min): static
+    {
+        $this->min = $min;
+        return $this;
+    }
+
+    /**
+     * The latest time ("09:00"), rendered as the `max` attribute; the server does not check it.
+     */
+    public function setMax(string $max): static
+    {
+        $this->max = $max;
+        return $this;
+    }
+
+    /**
      * "HH:MM", or null when there is no readable time (D20).
      *
      * @param mixed $value a string such as "9:30", "09:30" or "18:00:00"; any other type stores null
      */
-    public function setValue($value): static
+    public function setValue(mixed $value): static
     {
         return parent::setValue(TimeFilter::read(\is_string($value) ? $value : null));
     }

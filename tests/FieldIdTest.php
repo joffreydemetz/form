@@ -32,7 +32,7 @@ class FieldIdTest extends TestCase
     public function testExplicitUidWins(): void
     {
         $field = new Text('title');
-        $field->uid = 'my-custom-id';
+        $field->setUid('my-custom-id');
 
         $this->assertSame('my-custom-id', $field->toData()['attrs']['id']);
     }

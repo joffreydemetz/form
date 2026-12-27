@@ -24,7 +24,7 @@ class FieldTest extends TestCase
     private static function failingRule(string $message, string $name = 'condition', ?FormError $thrown = null): CallbackRule
     {
         $rule = new CallbackRule($message);
-        $rule->name = $name;
+        $rule->setName($name);
         $rule->setCallback(function () use ($message, $thrown) {
             throw new InvalidException($message, $thrown);
         });
@@ -118,7 +118,7 @@ class FieldTest extends TestCase
     public function testTheErrorCodeOfAFailedRule(?FormError $thrown, ?FormError $ruleCode, FormError $expected): void
     {
         $rule = self::failingRule('nope', 'condition', $thrown);
-        $rule->errorCode = $ruleCode;
+        $rule->setErrorCode($ruleCode);
 
         $field = new Text('name');
         $field->addRule($rule);

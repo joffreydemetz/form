@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JDZ\Form;
 
+use JDZ\Form\Contract\MaxlengthInterface;
 use JDZ\Form\Field;
 
 /**
@@ -12,13 +13,13 @@ use JDZ\Form\Field;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-abstract class TextareaField extends Field
+abstract class TextareaField extends Field implements MaxlengthInterface
 {
     protected string $renderer = 'textarea';
-    public string $placeholder = '';
-    public int $maxlength = 0;
-    public int $cols = 0;
-    public int $rows = 0;
+    public protected(set) string $placeholder = '';
+    public protected(set) int $maxlength = 0;
+    public protected(set) int $cols = 0;
+    public protected(set) int $rows = 0;
 
     /**
      * The `placeholder` attribute; also the static text of an empty field.
@@ -36,6 +37,14 @@ abstract class TextareaField extends Field
     {
         $this->maxlength = $maxlength;
         return $this;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getMaxlength(): int
+    {
+        return $this->maxlength;
     }
 
     /**

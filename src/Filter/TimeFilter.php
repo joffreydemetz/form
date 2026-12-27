@@ -13,14 +13,12 @@ use JDZ\Form\Filter;
  */
 class TimeFilter extends Filter
 {
-    public string $name = 'time';
+    public protected(set) string $name = 'time';
 
     /**
      * See read().
-     *
-     * @param mixed $value
      */
-    public function clean($value): mixed
+    public function clean(mixed $value): mixed
     {
         return self::read(parent::clean($value));
     }

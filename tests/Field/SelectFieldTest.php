@@ -17,7 +17,7 @@ class SelectFieldTest extends TestCase
     private static function countries(): Select
     {
         $field = new Select('country');
-        $field->uid = 'country-id';
+        $field->setUid('country-id');
         $field->setOptions([
             new SelectFieldOption('fr', 'France'),
             new SelectFieldOption('de', 'Germany'),
@@ -43,7 +43,7 @@ class SelectFieldTest extends TestCase
     public function testToDataRendersASingleSelectWithItsPlaceholderAndSelectedOption(): void
     {
         $field = new Select('country');
-        $field->uid = 'country-id';
+        $field->setUid('country-id');
         $field->setOptions([
             new SelectFieldOption('', '- Choose -'),
             new SelectFieldOption('fr', 'France'),

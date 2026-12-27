@@ -17,9 +17,9 @@ use JDZ\Form\Rule\CompareRule;
  */
 class DateGtRule extends CompareRule
 {
-    public string $name = 'dateGt';
-    public string $message = 'Field date value <= Control date value';
-    public ?FormError $errorCode = FormError::DATE_NOT_GT;
+    public protected(set) string $name = 'dateGt';
+    public protected(set) string $message = 'Field date value <= Control date value';
+    public protected(set) ?FormError $errorCode = FormError::DATE_NOT_GT;
 
     /**
      * Passes when the field is empty, or the control value is missing, '' or does

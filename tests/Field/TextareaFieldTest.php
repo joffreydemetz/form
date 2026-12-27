@@ -14,7 +14,7 @@ class TextareaFieldTest extends TestCase
     public function testToDataRendersContentAndAllSizingAttributes(): void
     {
         $field = new Textarea('message');
-        $field->uid = 'message-id';
+        $field->setUid('message-id');
         $field->setPlaceholder('Your message')->setRows(6)->setCols(40)->setMaxlength(2000);
         $field->setValue("First line\nSecond line");
 
@@ -68,7 +68,7 @@ class TextareaFieldTest extends TestCase
     public function testToDataRendersOnlyTheConfiguredAttributes(\Closure $configure, array $expectedExtraAttrs): void
     {
         $field = new Textarea('message');
-        $field->uid = 'message-id';
+        $field->setUid('message-id');
         $configure($field);
 
         $this->assertSame(['id' => 'message-id', 'name' => 'message'] + $expectedExtraAttrs, $field->toData()['attrs']);
@@ -134,11 +134,11 @@ class TextareaFieldTest extends TestCase
     public function testACloneKeepsPlaceholderAndSizing(): void
     {
         $field = new Textarea('message');
-        $field->uid = 'message-id';
+        $field->setUid('message-id');
         $field->setPlaceholder('Your message')->setRows(6)->setCols(40)->setMaxlength(2000);
 
         $copy = clone $field;
-        $copy->uid = 'copy-id';
+        $copy->setUid('copy-id');
 
         $this->assertSame(
             ['id' => 'copy-id', 'name' => 'message', 'placeholder' => 'Your message', 'cols' => 40, 'rows' => 6, 'maxlength' => 2000],

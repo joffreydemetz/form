@@ -13,15 +13,13 @@ use JDZ\Form\Filter;
  */
 class TelFilter extends Filter
 {
-    public string $name = 'tel';
+    public protected(set) string $name = 'tel';
 
     /**
      * Spaces and every character but digits and + . - ( ) are removed
      * ("+33 (0)6 12.34-56" -> "+33(0)612.34-56").
-     *
-     * @param mixed $value
      */
-    public function clean($value): mixed
+    public function clean(mixed $value): mixed
     {
         $value = parent::clean($value);
 

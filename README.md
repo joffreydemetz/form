@@ -10,7 +10,7 @@ A framework-agnostic PHP library for building, filtering and validating forms.
 - 🗂️ **Structure**: group fields into fieldsets and form rows (including boolean, checkboxes, input-group and hidden rows)
 - 🔒 **CSRF & captcha**: opt-in per form
 - 🔗 **Fluent API**: chainable configuration, framework-agnostic rendering via `toData()`
-- ✅ **Tested** on PHP 8.2 to 8.6
+- ✅ **Tested** on PHP 8.5 and 8.6
 
 ## Installation
 
@@ -20,7 +20,7 @@ composer require jdz/form
 
 ## Requirements
 
-- PHP 8.2 or later, tested on 8.2 to 8.6
+- PHP 8.5 or later, tested on 8.5 and 8.6; on PHP 8.2 to 8.4, use `^1.3`
 - `ext-dom`, `ext-libxml`, `ext-mbstring`
 
 ## Quick start
@@ -53,7 +53,7 @@ final class ContactForm extends Form
         $message->setLabelText('Message');
         $message->setField((new Textarea('message'))->setMaxlength(2000));
 
-        $this->addButton((new FormButton('send', 'button'))->setText('Send'));
+        $this->addButton((new FormButton('send'))->setText('Send'));
     }
 }
 
@@ -111,7 +111,17 @@ field the `StringFilter` plus its own filter; its own rule is added on `validate
 fails when the field is filled), `CallbackRule` (`setCallback()`). Filters, added with
 `$field->addFilter()`: `StringFilter`, `IntFilter`, `DecimalFilter`, `BoolFilter`,
 `ArrayFilter`, `CallbackFilter`, and the field filters above. A field that has filters set
-by hand runs those only.
+by hand runs those only. Two rules of one kind on a field need two names (`setName()`).
+
+The properties of a field, an option, a filter or a rule are readable (`$field->type`,
+`$field->rules`) and written through their setters only.
+
+### Lists
+
+A field holds one value. It holds a list when it is posted as one (`withArrayName()`, on the
+row or the field), when it is a multiple `Select` or when it has an `ArrayFilter`; its rules
+then check each member. A list posted for any other field (`email[]=x`) is read as an empty
+value, so a `string` you expect in the data is never an array.
 
 ## Rows and fieldsets
 
@@ -146,7 +156,7 @@ should not double-encode existing entities (`htmlspecialchars(..., double_encode
 
 ## Changelog and upgrade
 
-See [CHANGELOG.md](CHANGELOG.md), and [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.
+See [CHANGELOG.md](CHANGELOG.md), and [UPGRADE.md](UPGRADE.md) to move from 1.x to 2.0.0.
 
 ## Testing
 

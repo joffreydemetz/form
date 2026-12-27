@@ -25,7 +25,7 @@ class FormButtonTest extends TestCase
         $button->setIcon('icon-check');
 
         $data = $button->toData();
-        $this->assertStringContainsString('icon-check', $data['text']);
+        $this->assertSame(['icon-check', 'Submit'], [$data['icon'], $data['text']]);
     }
 
     public function testHasBtnStyle(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JDZ\Form\Tests;
 
+use JDZ\Form\Field;
 use JDZ\Form\Field\Date;
 use JDZ\Form\Field\Datetime;
 use JDZ\Form\Field\Month;
@@ -187,7 +188,7 @@ class D22Test extends TestCase
     {
         $field = new Time('opens');
         // a value set straight on the data, as a consumer bypassing filter() would
-        $field->value = $value;
+        self::putRaw($field, $value);
 
         $this->assertSame($valid, $field->validate(new FormData(['opens' => $value])));
     }
@@ -214,7 +215,7 @@ class D22Test extends TestCase
     public function testADateIsValidatedOnItsStoredFormatAnchored(\Closure $make, string $value, bool $valid): void
     {
         $field = $make();
-        $field->value = $value;
+        self::putRaw($field, $value);
 
         $this->assertSame($valid, $field->validate(new FormData(['d' => $value])));
     }
@@ -244,7 +245,7 @@ class D22Test extends TestCase
         $original->addOption(new SelectFieldOption('1', 'One'));
 
         $copy = clone $original;
-        $copy->options[0]->text = 'Changed';
+        $copy->options[0]->setText('Changed');
 
         $this->assertCount(1, $copy->options);
         $this->assertSame('One', $original->options[0]->text);
@@ -263,5 +264,11 @@ class D22Test extends TestCase
     private function textRow(string $name): FormRow
     {
         return (new FormRow($name))->setField(new Text($name));
+    }
+
+    /** Sets the value as it is, without the field's own conversion. */
+    private static function putRaw(Field $field, mixed $value): void
+    {
+        (fn() => $this->value = $value)->bindTo($field, Field::class)();
     }
 }

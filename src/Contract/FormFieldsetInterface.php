@@ -55,11 +55,11 @@ interface FormFieldsetInterface
     public function getFormRows(): array;
 
     /**
-     * The row of that name. FormFieldset throws rather than returning null.
+     * The row of that name.
      *
      * @throws \JDZ\Form\Exception\FormException when the fieldset has no row of that name
      */
-    public function getFormRow(string $fieldName): ?FormRowInterface;
+    public function getFormRow(string $fieldName): FormRowInterface;
 
     /**
      * Adds the row at the end of the fieldset. When a row of that name is already
@@ -83,12 +83,11 @@ interface FormFieldsetInterface
      * Moves a row to 'first', 'last' or a 1-based position; the other rows keep their order
      * and every row is renumbered 1..n.
      *
-     * @param int|string $position  'first' | 'last' | a 1-based position, clamped to the rows
-     * @param string     $direction kept for compatibility, unused
+     * @param int|string $position 'first' | 'last' | a 1-based position, clamped to the rows
      *
      * @throws \JDZ\Form\Exception\FormException when the fieldset has no row of that name
      */
-    public function setFormRowPosition(string $fieldName, int|string $position, string $direction = 'before'): static;
+    public function setFormRowPosition(string $fieldName, int|string $position): static;
 
     /**
      * Moves a row right after another one; every row is renumbered 1..n.
@@ -103,4 +102,23 @@ interface FormFieldsetInterface
      * @throws \JDZ\Form\Exception\FormException when either row is not in the fieldset
      */
     public function setFormRowPositionBefore(string $positionFieldName, string $offsetFieldName): static;
+
+    /**
+     * The position among the fieldsets; 0 when it has none.
+     */
+    public function getPosition(): int;
+
+    /**
+     * Prepares each row, once the values are filled, and removes the ones that ask for it.
+     *
+     * @return bool false when no row is left: the form removes the fieldset
+     */
+    public function onPrepare(): bool;
+
+    /**
+     * The fieldset and its rows as its renderer consumes it. Every value is raw: the renderer escapes it.
+     *
+     * @return array<string, mixed>
+     */
+    public function toData(): array;
 }

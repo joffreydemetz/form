@@ -14,15 +14,16 @@ use JDZ\Form\FormError;
  */
 class RuleException extends FormException
 {
-    public ?FormError $errorCode = null;
-
     /**
      * @param string         $message   the error message shown to the user
      * @param FormError|null $errorCode null leaves the code to the rule
      */
-    public function __construct(string $message = '', ?FormError $errorCode = null, int $code = 0, ?\Throwable $previous = null)
-    {
-        $this->errorCode = $errorCode;
+    public function __construct(
+        string $message = '',
+        public readonly ?FormError $errorCode = null,
+        int $code = 0,
+        ?\Throwable $previous = null,
+    ) {
         parent::__construct($message, $code, $previous);
     }
 }

@@ -10,19 +10,15 @@ namespace JDZ\Form;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-class FormValidationError implements \Stringable
+final readonly class FormValidationError implements \Stringable
 {
-    public readonly FormError $code;
-    public readonly string $message;
-
     /**
      * @param string $message the text shown to the user, possibly with the row's label in HTML
      */
-    public function __construct(FormError $code, string $message)
-    {
-        $this->code = $code;
-        $this->message = $message;
-    }
+    public function __construct(
+        public FormError $code,
+        public string $message,
+    ) {}
 
     /**
      * The message.

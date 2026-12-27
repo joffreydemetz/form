@@ -13,17 +13,15 @@ use JDZ\Form\Filter\StringFilter;
  */
 class EmailFilter extends StringFilter
 {
-    public string $name = 'email';
+    public protected(set) string $name = 'email';
 
     /**
      * Tags are stripped, accents dropped from letters ("é" -> "e", "œ" -> "oe"), other
      * entities removed and the value lower-cased. A valid address then keeps only
      * [a-z0-9._+-] before the "@" and [a-z0-9.-] after it; an invalid one is returned
      * as it stands, for the EmailRule to report.
-     *
-     * @param mixed $value
      */
-    public function clean($value): mixed
+    public function clean(mixed $value): mixed
     {
         $value = parent::clean($value);
 

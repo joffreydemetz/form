@@ -14,8 +14,8 @@ use JDZ\Form\Field\Date;
  */
 class Datetime extends Date
 {
-    public string $type = 'datetime-local';
-    public string $pattern = '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}';
+    public protected(set) string $type = 'datetime-local';
+    public protected(set) string $pattern = '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}';
 
     protected string $formatInput = 'Y-m-d H:i:s';
     protected string $formatOutput = 'Y-m-d\TH:i';

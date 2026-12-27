@@ -15,12 +15,12 @@ use JDZ\Form\InputField;
  */
 class Tel extends InputField
 {
-    public string $type = 'tel';
-    public string $autocomplete = 'tel';
+    public protected(set) string $type = 'tel';
+    public protected(set) string $autocomplete = 'tel';
     // what TelFilter keeps and TelRule accepts: + and brackets too (international numbers)
-    public string $pattern = '^[0-9\+\.\-\(\)]{7,15}?$';
-    public string $errorMessage = 'Invalid phone number';
-    public int $maxlength = 15;
+    public protected(set) string $pattern = '^[0-9\+\.\-\(\)]{7,15}?$';
+    public protected(set) string $errorMessage = 'Invalid phone number';
+    public protected(set) int $maxlength = 15;
 
     /**
      * {@inheritDoc}

@@ -19,16 +19,18 @@ use JDZ\Form\SelectFieldOption;
 abstract class SelectField extends Field
 {
     protected string $renderer = 'select';
-    public bool $multiple = false;
-    public bool $disabledAtTheEnd = false;
-    public int $size = 0;
-    public array $options = [];
-    public array $selected = [];
+    public protected(set) bool $multiple = false;
+    public protected(set) bool $disabledAtTheEnd = false;
+    public protected(set) int $size = 0;
+    /** @var list<SelectFieldOption|SelectFieldOptgroup> */
+    public protected(set) array $options = [];
+    /** @var array<mixed> */
+    public protected(set) array $selected = [];
 
-    public bool $nice = false;
-    public bool $niceSearch = false;
-    public string $nicePlaceholder = '';
-    public string $niceSearchPlaceholder = '';
+    public protected(set) bool $nice = false;
+    public protected(set) bool $niceSearch = false;
+    public protected(set) string $nicePlaceholder = '';
+    public protected(set) string $niceSearchPlaceholder = '';
 
     /**
      * {@inheritDoc}
@@ -40,9 +42,7 @@ abstract class SelectField extends Field
         parent::__clone();
 
         foreach ($this->options as $k => $option) {
-            if (\is_object($option)) {
-                $this->options[$k] = clone $option;
-            }
+            $this->options[$k] = clone $option;
         }
     }
 
@@ -50,10 +50,8 @@ abstract class SelectField extends Field
      * Also sets the selection: the value itself, or for a multiple select its members
      * (a list, or a comma-separated string or a number). null, '' and [] select nothing; "0" is a
      * value. An immutable select keeps both its value and its selection.
-     *
-     * @param mixed $value
      */
-    public function setValue($value): static
+    public function setValue(mixed $value): static
     {
         // an immutable select keeps its selection along with its value
         if (true === $this->immutable) {
@@ -116,10 +114,8 @@ abstract class SelectField extends Field
 
     /**
      * Adds an option or an optgroup at the end.
-     *
-     * @param SelectFieldOption|SelectFieldOptgroup $item
      */
-    public function addOption($item): static
+    public function addOption(SelectFieldOption|SelectFieldOptgroup $item): static
     {
         $this->options[] = $item;
         return $this;
@@ -201,6 +197,16 @@ abstract class SelectField extends Field
     public function isEmpty(): bool
     {
         return empty($this->selected);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * A multiple select takes a list too.
+     */
+    protected function takesList(): bool
+    {
+        return $this->multiple || parent::takesList();
     }
 
     /**
@@ -294,7 +300,7 @@ abstract class SelectField extends Field
             if ($item instanceof SelectFieldOptgroup) {
                 foreach ($item->options as $option) {
                     if (true === $this->niceSearch && !isset($option->searchable)) {
-                        $option->searchable = $option->text;
+                        $option->setSearchable($option->text);
                     }
                     $option->withSelected($this->isSelected($option->value));
                 }
@@ -304,7 +310,7 @@ abstract class SelectField extends Field
 
             $item->withSelected($this->isSelected($item->value));
             if (true === $this->niceSearch && null === $item->searchable && '' !== $item->text) {
-                $item->searchable = $item->text;
+                $item->setSearchable($item->text);
             }
 
             if (true === $this->disabledAtTheEnd && true === $item->disabled) {

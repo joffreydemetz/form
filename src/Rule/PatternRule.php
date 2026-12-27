@@ -17,9 +17,9 @@ use JDZ\Form\Rule;
  */
 class PatternRule extends Rule
 {
-    public string $name = 'pattern';
-    public string $pattern = '';
-    public ?FormError $errorCode = FormError::PATTERN_MISMATCH;
+    public protected(set) string $name = 'pattern';
+    public protected(set) string $pattern = '';
+    public protected(set) ?FormError $errorCode = FormError::PATTERN_MISMATCH;
 
     /**
      * The regular expression, without delimiters or flags: it is wrapped in "/…/", so a
@@ -44,10 +44,10 @@ class PatternRule extends Rule
         }
 
         if (false === $field->isEmpty()) {
-            $value = $data->get($field->getName());
-
-            if (!preg_match("/" . $this->pattern . "/", $value)) {
-                throw new InvalidException($this->message, $this->errorCode);
+            foreach ($this->texts($field, $data) as $text) {
+                if (null === $text || !preg_match("/" . $this->pattern . "/", $text)) {
+                    throw new InvalidException($this->message, $this->errorCode);
+                }
             }
         }
     }

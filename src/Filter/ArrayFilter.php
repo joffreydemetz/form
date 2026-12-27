@@ -16,7 +16,7 @@ use JDZ\Form\FormData;
  */
 class ArrayFilter extends StringFilter
 {
-    public string $name = 'array';
+    public protected(set) string $name = 'array';
 
     /**
      * The whole value is the list: Filter::execute() would clean member by member,
@@ -39,7 +39,7 @@ class ArrayFilter extends StringFilter
      *
      * @return list<string>
      */
-    protected function clean($value): mixed
+    protected function clean(mixed $value): mixed
     {
         if (null === $value || '' === $value) {
             return [];

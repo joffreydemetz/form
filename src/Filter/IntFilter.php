@@ -15,7 +15,7 @@ use JDZ\Form\Filter;
  */
 class IntFilter extends Filter
 {
-    public string $name = 'int';
+    public protected(set) string $name = 'int';
 
     /**
      * @param array{unsigned?: bool, float?: bool} $config
@@ -51,10 +51,8 @@ class IntFilter extends Filter
     /**
      * The value cast to int (or float), its absolute value when unsigned; null for
      * no value (null, '' or a blank string). A non-numeric string gives 0.
-     *
-     * @param mixed $value
      */
-    protected function clean($value): mixed
+    protected function clean(mixed $value): mixed
     {
         $value = parent::clean($value);
 

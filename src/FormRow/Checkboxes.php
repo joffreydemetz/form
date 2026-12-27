@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace JDZ\Form\FormRow;
 
 use JDZ\Form\Contract\CheckboxesInterface;
-use JDZ\Form\Field;
 use JDZ\Form\Field\Checkbox;
 use JDZ\Form\FormData;
 use JDZ\Form\FormError;
@@ -31,7 +30,9 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     protected bool $disabledAtTheEnd = false;
     protected int $nbCols = 1;
     protected int $maxSelection = 0;
+    /** @var list<Checkbox> */
     protected array $list = [];
+    /** @var list<mixed> */
     protected array $checkedList = [];
     protected string $requiredErrorMessage = 'This field is required';
 
@@ -187,6 +188,12 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     {
         $checked = $data->get($this->getName());
 
+        // a list of values, never of lists, whatever a visitor posts
+        if (is_array($checked)) {
+            $checked = array_filter($checked, static fn(mixed $member): bool => !is_array($member));
+            $data->set($this->getName(), $checked);
+        }
+
         // "0" is a value (a Boolean's No): only null, '' and [] mean nothing checked
         if (null === $checked || '' === $checked || [] === $checked) {
             $checked = [];
@@ -236,9 +243,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     {
         if ('' !== $this->prefix) {
             foreach ($this->list as $item) {
-                if ($item instanceof Field) {
-                    $item->setPrefix($this->prefix);
-                }
+                $item->setPrefix($this->prefix);
             }
         }
 
@@ -350,9 +355,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     {
         // both ways: withArrayName(false) may come after the items were added
         foreach ($this->list as $item) {
-            if ($item instanceof Field) {
-                $item->withArrayName($this->arrayName);
-            }
+            $item->withArrayName($this->arrayName);
         }
     }
 

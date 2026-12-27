@@ -14,10 +14,10 @@ use JDZ\Form\InputField;
  */
 class Url extends InputField
 {
-    public string $type = 'url';
-    public string $placeholder = 'https://';
-    public string $autocomplete = 'url';
-    public string $errorMessage = 'Invalid url';
+    public protected(set) string $type = 'url';
+    public protected(set) string $placeholder = 'https://';
+    public protected(set) string $autocomplete = 'url';
+    public protected(set) string $errorMessage = 'Invalid url';
 
     /**
      * {@inheritDoc}

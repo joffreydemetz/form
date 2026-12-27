@@ -17,9 +17,9 @@ use JDZ\Form\Rule;
  */
 class BotRule extends Rule
 {
-    public string $name = 'bot';
-    public string $message = 'No bots allowed';
-    public ?FormError $errorCode = FormError::BOT_DETECTED;
+    public protected(set) string $name = 'bot';
+    public protected(set) string $message = 'No bots allowed';
+    public protected(set) ?FormError $errorCode = FormError::BOT_DETECTED;
 
     /**
      * @throws InvalidException when the field has a value (FormError::BOT_DETECTED)

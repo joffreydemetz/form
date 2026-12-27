@@ -13,16 +13,14 @@ use JDZ\Form\Filter;
  */
 class ColorFilter extends Filter
 {
-    public string $name = 'color';
+    public protected(set) string $name = 'color';
 
     /**
      * Tags and the leading "#" are stripped and the digits upper-cased; a 3-digit
      * shorthand is expanded (ABC -> #AABBCC), anything that is not 3 or 6 hex digits
      * gives "#000000". No value gives ''.
-     *
-     * @param mixed $value
      */
-    public function clean($value): mixed
+    public function clean(mixed $value): mixed
     {
         $value = parent::clean($value);
 
@@ -31,11 +29,9 @@ class ColorFilter extends Filter
             return '';
         }
 
-        if ('' !== $value) {
-            $value = strip_tags($value);
-            $value = strtoupper($value);
-            $value = trim($value, "# \t\n\r\0\x0B");
-        }
+        $value = strip_tags((string) $value);
+        $value = strtoupper($value);
+        $value = trim($value, "# \t\n\r\0\x0B");
 
         if (
             '' === $value // A color field can't be empty, we default to black. This is the same as the HTML5 spec.

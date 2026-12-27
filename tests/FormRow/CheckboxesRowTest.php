@@ -302,7 +302,7 @@ class CheckboxesRowTest extends TestCase
     private function box(string $name, string $value, string $label): Checkbox
     {
         $box = new Checkbox($name);
-        $box->uid = $name . '-' . $value;
+        $box->setUid($name . '-' . $value);
         $box->setCheckboxValue($value)->setCheckboxLabel($label);
         return $box;
     }

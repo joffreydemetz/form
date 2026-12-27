@@ -100,6 +100,11 @@ class Boolean extends Checkboxes implements BooleanInterface
             $this->setList();
         }
 
+        // one answer: a list posted for it is no answer
+        if (is_array($data->get($this->name))) {
+            $data->set($this->name, '');
+        }
+
         parent::onFillValues($data);
 
         foreach ($this->list as $item) {

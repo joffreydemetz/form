@@ -18,8 +18,8 @@ use JDZ\Form\Contract\FormFieldsetInterface;
  */
 interface FormInterface
 {
-    public const METHOD_POST = 'POST';
-    public const METHOD_GET = 'GET';
+    public const string METHOD_POST = 'POST';
+    public const string METHOD_GET = 'GET';
 
     /**
      * Builds the form on the data: the rows are added, filled from the data and
@@ -82,7 +82,7 @@ interface FormInterface
     /**
      * The errors of the last validation, row by row, each prefixed with its row's label.
      *
-     * @return list<\JDZ\Form\FormValidationError|string>
+     * @return list<\JDZ\Form\FormValidationError>
      */
     public function getErrors(): array;
 
@@ -156,11 +156,11 @@ interface FormInterface
     public function makeFormFieldset(string $name): FormFieldsetInterface;
 
     /**
-     * The fieldset of that name. Form throws rather than returning null.
+     * The fieldset of that name.
      *
      * @throws \JDZ\Form\Exception\FormException when the form has no fieldset of that name
      */
-    public function getFieldset(string $name): ?FormFieldsetInterface;
+    public function getFieldset(string $name): FormFieldsetInterface;
 
     /**
      * Adds the fieldset. When one of that name is already there, it is kept and
@@ -190,11 +190,11 @@ interface FormInterface
 
     /**
      * The row of that name, looked up in every fieldset then among the rows outside
-     * them. Form throws rather than returning null.
+     * them.
      *
      * @throws \JDZ\Form\Exception\FormException when the form has no row of that name
      */
-    public function getFormRow(string $name): ?FormRowInterface;
+    public function getFormRow(string $name): FormRowInterface;
 
     /**
      * Adds the row to the 'main' fieldset; a 'form.hidden' row stays outside the

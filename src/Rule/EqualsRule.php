@@ -18,9 +18,9 @@ use JDZ\Form\Rule\CompareRule;
  */
 class EqualsRule extends CompareRule
 {
-    public string $name = 'equals';
-    public string $message = 'Values do not match';
-    public ?FormError $errorCode = FormError::VALUES_NOT_EQUAL;
+    public protected(set) string $name = 'equals';
+    public protected(set) string $message = 'Values do not match';
+    public protected(set) ?FormError $errorCode = FormError::VALUES_NOT_EQUAL;
 
     /**
      * Passes when the field is empty.

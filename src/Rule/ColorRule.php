@@ -14,8 +14,8 @@ use JDZ\Form\Rule\PatternRule;
  */
 class ColorRule extends PatternRule
 {
-    public string $name = 'color';
-    public string $pattern = '^#[A-Fa-f0-9]{6}$';
-    public string $message = 'Invalid hex color';
-    public ?FormError $errorCode = FormError::INVALID_COLOR;
+    public protected(set) string $name = 'color';
+    public protected(set) string $pattern = '^#[A-Fa-f0-9]{6}$';
+    public protected(set) string $message = 'Invalid hex color';
+    public protected(set) ?FormError $errorCode = FormError::INVALID_COLOR;
 }

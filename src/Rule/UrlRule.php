@@ -18,14 +18,14 @@ use JDZ\Form\Rule;
  */
 class UrlRule extends Rule
 {
-    public string $name = 'url';
-    public string $message = 'Invalid url';
-    public ?FormError $errorCode = FormError::INVALID_URL;
+    public protected(set) string $name = 'url';
+    public protected(set) string $message = 'Invalid url';
+    public protected(set) ?FormError $errorCode = FormError::INVALID_URL;
 
     /**
      * Passes when the field is empty.
      *
-     * @throws InvalidException when the value is not a string or not a URL (see isUrl())
+     * @throws InvalidException when the value is not a URL (see isUrl())
      */
     public function execute(FieldInterface $field, FormData $data): void
     {
@@ -33,10 +33,10 @@ class UrlRule extends Rule
             return;
         }
 
-        $value = $data->get($field->getName());
-
-        if (!\is_string($value) || false === self::isUrl($value)) {
-            throw new InvalidException($this->message, $this->errorCode);
+        foreach ($this->texts($field, $data) as $text) {
+            if (null === $text || false === self::isUrl($text)) {
+                throw new InvalidException($this->message, $this->errorCode);
+            }
         }
     }
 

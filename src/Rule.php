@@ -16,9 +16,9 @@ use JDZ\Form\Contract\FieldInterface;
  */
 abstract class Rule
 {
-    public string $name = 'rule';
-    public string $message = '';
-    public ?FormError $errorCode = null;
+    public protected(set) string $name = 'rule';
+    public protected(set) string $message = '';
+    public protected(set) ?FormError $errorCode = null;
 
     /**
      * @param string|null    $message   the error message; null or '' keeps the rule's default
@@ -35,6 +35,15 @@ abstract class Rule
     }
 
     /**
+     * The name the rule is keyed by in its field: two rules of one kind need two names.
+     */
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+        return $this;
+    }
+
+    /**
      * The error message of a failure.
      */
     public function setMessage(string $message): static
@@ -46,7 +55,7 @@ abstract class Rule
     /**
      * The error code of a failure.
      */
-    public function setErrorCode(FormError $errorCode): static
+    public function setErrorCode(?FormError $errorCode): static
     {
         $this->errorCode = $errorCode;
         return $this;
@@ -59,4 +68,20 @@ abstract class Rule
      * @throws \JDZ\Form\Exception\RuleException when the value fails the rule
      */
     abstract public function execute(FieldInterface $field, FormData $data): void;
+
+    /**
+     * The texts to check: the value, or each member of a list. A number is read as its
+     * string; null stands for what no text can be read from.
+     *
+     * @return list<string|null>
+     */
+    protected function texts(FieldInterface $field, FormData $data): array
+    {
+        $value = $data->get($field->getName());
+
+        return array_map(
+            static fn(mixed $member): ?string => \is_scalar($member) ? (string) $member : null,
+            \is_array($value) ? array_values($value) : [$value],
+        );
+    }
 }

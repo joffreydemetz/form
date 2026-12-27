@@ -140,21 +140,19 @@ class FormFieldsetTest extends TestCase
 
     public static function setFormRowPositionProvider(): iterable
     {
-        yield 'first' => [['a', 'b', 'c'], 'c', 'first', 'before', ['c' => 1, 'a' => 2, 'b' => 3]];
-        yield 'first overrides the direction' => [['a', 'b', 'c'], 'c', 'first', 'after', ['c' => 1, 'a' => 2, 'b' => 3]];
-        yield 'last' => [['a', 'b', 'c'], 'a', 'last', 'after', ['b' => 1, 'c' => 2, 'a' => 3]];
-        yield 'last overrides the direction' => [['a', 'b', 'c'], 'a', 'last', 'before', ['b' => 1, 'c' => 2, 'a' => 3]];
-        yield 'numeric, before' => [['a', 'b', 'c', 'd'], 'd', 2, 'before', ['a' => 1, 'd' => 2, 'b' => 3, 'c' => 4]];
-        yield 'numeric string is cast' => [['a', 'b', 'c', 'd'], 'd', '2', 'before', ['a' => 1, 'd' => 2, 'b' => 3, 'c' => 4]];
-        yield 'numeric, after' => [['a', 'b', 'c', 'd'], 'a', 3, 'after', ['b' => 1, 'c' => 2, 'a' => 3, 'd' => 4]];
+        yield 'first' => [['a', 'b', 'c'], 'c', 'first', ['c' => 1, 'a' => 2, 'b' => 3]];
+        yield 'last' => [['a', 'b', 'c'], 'a', 'last', ['b' => 1, 'c' => 2, 'a' => 3]];
+        yield 'numeric, before' => [['a', 'b', 'c', 'd'], 'd', 2, ['a' => 1, 'd' => 2, 'b' => 3, 'c' => 4]];
+        yield 'numeric string is cast' => [['a', 'b', 'c', 'd'], 'd', '2', ['a' => 1, 'd' => 2, 'b' => 3, 'c' => 4]];
+        yield 'numeric, after' => [['a', 'b', 'c', 'd'], 'a', 3, ['b' => 1, 'c' => 2, 'a' => 3, 'd' => 4]];
     }
 
     #[DataProvider('setFormRowPositionProvider')]
-    public function testSetFormRowPosition(array $rows, string $moved, int|string $position, string $direction, array $expected): void
+    public function testSetFormRowPosition(array $rows, string $moved, int|string $position, array $expected): void
     {
         $fieldset = $this->createFieldset($rows);
 
-        $fieldset->setFormRowPosition($moved, $position, $direction);
+        $fieldset->setFormRowPosition($moved, $position);
 
         $this->assertSame($expected, $this->renderedPositions($fieldset));
     }
@@ -307,7 +305,7 @@ class FormFieldsetTest extends TestCase
         $fieldset = $this->createFieldset(['a', 'b', 'c', 'd']);
 
         if (is_int($target)) {
-            $fieldset->setFormRowPosition($moved, $target, $direction);
+            $fieldset->setFormRowPosition($moved, $target);
         } elseif ('after' === $direction) {
             $fieldset->setFormRowPositionAfter($moved, $target);
         } else {

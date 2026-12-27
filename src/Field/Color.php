@@ -14,9 +14,9 @@ use JDZ\Form\FormData;
  */
 class Color extends InputField
 {
-    public string $type = 'color';
-    public string $pattern = '^#[A-Fa-f0-9]{6}$';
-    public string $errorMessage = 'Invalid HEX color';
+    public protected(set) string $type = 'color';
+    public protected(set) string $pattern = '^#[A-Fa-f0-9]{6}$';
+    public protected(set) string $errorMessage = 'Invalid HEX color';
 
     /**
      * {@inheritDoc}
@@ -36,11 +36,11 @@ class Color extends InputField
      * Keeps a value that matches the field's pattern ("#rrggbb"); any other string,
      * and null, give ''.
      *
-     * @param string|null $value another type throws a TypeError
+     * @param mixed $value a number is read as its text; another type gives ''
      */
-    public function setValue($value): static
+    public function setValue(mixed $value): static
     {
-        return parent::setValue($this->sanitizeInputValueColor($value));
+        return parent::setValue($this->sanitizeInputValueColor(\is_scalar($value) && !\is_bool($value) ? (string) $value : null));
     }
 
     /**

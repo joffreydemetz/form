@@ -16,10 +16,10 @@ use JDZ\Form\Rule;
  */
 abstract class CompareRule extends Rule
 {
-    public string $name = 'compare';
-    public string $message = 'Compare failed';
-    public ?FormError $errorCode = FormError::COMPARE_FAILED;
-    public $compareTo;
+    public protected(set) string $name = 'compare';
+    public protected(set) string $message = 'Compare failed';
+    public protected(set) ?FormError $errorCode = FormError::COMPARE_FAILED;
+    public protected(set) string $compareTo;
 
     /**
      * The name of the field to compare with; a missing value in the data reads as null.
@@ -31,10 +31,14 @@ abstract class CompareRule extends Rule
     }
 
     /**
-     * A date to compare, or null when the value cannot be parsed (Carbon throws).
+     * A date to compare, or null when the value cannot be parsed (Carbon throws) or is no date.
      */
     protected function toDate(mixed $value): ?Carbon
     {
+        if (\is_array($value) || \is_bool($value)) {
+            return null;
+        }
+
         try {
             return new Carbon($value);
         } catch (\InvalidArgumentException $e) {

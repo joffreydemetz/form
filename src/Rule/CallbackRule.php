@@ -16,10 +16,10 @@ use JDZ\Form\Rule;
  */
 class CallbackRule extends Rule
 {
-    public string $name = 'condition';
-    public string $message = 'Condition failed';
-    public ?FormError $errorCode = FormError::CALLBACK_FAILED;
-    public $callback;
+    public protected(set) string $name = 'condition';
+    public protected(set) string $message = 'Condition failed';
+    public protected(set) ?FormError $errorCode = FormError::CALLBACK_FAILED;
+    public protected(set) \Closure $callback;
 
     /**
      * Called as callback($field, $data, $message, $errorCode): it throws a
@@ -27,7 +27,7 @@ class CallbackRule extends Rule
      */
     public function setCallback(callable $callback): static
     {
-        $this->callback = $callback;
+        $this->callback = $callback(...);
         return $this;
     }
 

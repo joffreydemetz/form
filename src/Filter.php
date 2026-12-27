@@ -21,10 +21,10 @@ class Filter
      * What trim() strips, form feed included: PHP 8.6 strips "\f" by default,
      * the explicit list gives PHP 8.2 to 8.5 the same result.
      */
-    protected const WHITESPACE = " \n\r\t\v\0\f";
+    protected const string WHITESPACE = " \n\r\t\v\0\f";
 
-    public string $name = 'raw';
-    public Data $config;
+    public protected(set) string $name = 'raw';
+    public protected(set) Data $config;
 
     /**
      * @param array<string, mixed> $config the filter's options (see each filter)
@@ -77,10 +77,8 @@ class Filter
     /**
      * Trims a non-empty string, form feed included, and each string of a list;
      * numbers, booleans, null and "0" are kept as they are.
-     *
-     * @param mixed $value
      */
-    protected function clean($value): mixed
+    protected function clean(mixed $value): mixed
     {
         if ($value) {
             if (is_array($value)) {

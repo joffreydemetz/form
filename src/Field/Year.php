@@ -13,8 +13,8 @@ use JDZ\Form\Field\Date;
  */
 class Year extends Date
 {
-    public string $type = 'number';
-    public string $pattern = '[0-9]{4}';
+    public protected(set) string $type = 'number';
+    public protected(set) string $pattern = '[0-9]{4}';
 
     protected string $formatInput = 'Y';
     protected string $formatOutput = 'Y';

@@ -25,6 +25,7 @@ class FormFieldset extends Element implements FormFieldsetInterface
     protected string $uid = '';
     protected string $label = '';
     protected string $description = '';
+    /** @var array<string, FormRowInterface> */
     protected array $formRows = [];
     protected int $currentFieldPosition = 0;
 
@@ -217,7 +218,7 @@ class FormFieldset extends Element implements FormFieldsetInterface
      *
      * @throws FormException when the fieldset has no row of that name
      */
-    public function setFormRowPosition(string $positionFieldName, int|string $position, string $direction = 'before'): static
+    public function setFormRowPosition(string $positionFieldName, int|string $position): static
     {
         $moved = $this->getFormRow($positionFieldName)->getName();
         $others = array_values(array_filter($this->orderedNames(), fn($name) => $name !== $moved));
@@ -317,6 +318,7 @@ class FormFieldset extends Element implements FormFieldsetInterface
         $positioned = [];
         $unpositioned = [];
         foreach ($this->formRows as $name => $row) {
+            $name = (string) $name; // a row named "12" is keyed 12
             if (0 === $row->getPosition()) {
                 $unpositioned[] = $name;
             } else {

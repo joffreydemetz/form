@@ -18,9 +18,9 @@ use JDZ\Form\Rule;
  */
 class RequiredRule extends Rule
 {
-    public string $name = 'required';
-    public string $message = 'Field is required';
-    public ?FormError $errorCode = FormError::REQUIRED;
+    public protected(set) string $name = 'required';
+    public protected(set) string $message = 'Field is required';
+    public protected(set) ?FormError $errorCode = FormError::REQUIRED;
 
     /**
      * Passes when the field is not required.
@@ -29,7 +29,7 @@ class RequiredRule extends Rule
      */
     public function execute(FieldInterface $field, FormData $data): void
     {
-        if (true === $field->required && true === $field->isEmpty()) {
+        if (true === $field->isRequired() && true === $field->isEmpty()) {
             throw new RequiredException($this->message, $this->errorCode);
         }
     }

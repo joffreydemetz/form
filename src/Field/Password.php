@@ -18,14 +18,15 @@ use JDZ\Form\FormData;
  */
 class Password extends InputField
 {
-    public string $type = 'password';
-    public string $autocomplete = 'new-password';
-    public string $errorMessage = 'Invalid password';
+    public protected(set) string $type = 'password';
+    public protected(set) string $autocomplete = 'new-password';
+    public protected(set) string $errorMessage = 'Invalid password';
 
     // an over-long password is rejected by the policy ({min,max}), never shortened
     protected bool $truncatesToMaxlength = false;
 
-    public array $pw = [
+    /** @var array<string, int> */
+    public protected(set) array $pw = [
         'min' => 8,
         'max' => 20,
         'upper' => 1,

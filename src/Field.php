@@ -22,28 +22,28 @@ use JDZ\Renderer\Element;
  */
 abstract class Field extends Element implements FieldInterface
 {
-    public string $uid = '';
+    public protected(set) string $uid = '';
     private static int $uidSequence = 0;
-    public string $prefix = '';
-    public string $autocomplete = '';
-    public string $errorMessage = 'Incorrect value';
-    public bool $required = false;
-    public bool $disabled = false;
-    public bool $readonly = false;
-    public bool $arrayName = false;
-    public bool $noCheck = false;
-    public bool $immutable = false;
-    public array $filters = [];
-    public array $rules = [];
-    public mixed $value = null;
-    public string $default = '';
-    public array $errors = [];
+    public protected(set) string $prefix = '';
+    public protected(set) string $autocomplete = '';
+    public protected(set) string $errorMessage = 'Incorrect value';
+    public protected(set) bool $required = false;
+    public protected(set) bool $disabled = false;
+    public protected(set) bool $readonly = false;
+    public protected(set) bool $arrayName = false;
+    public protected(set) bool $noCheck = false;
+    public protected(set) bool $immutable = false;
+    /** @var array<string, Filter> */
+    public protected(set) array $filters = [];
+    /** @var array<string, Rule> */
+    public protected(set) array $rules = [];
+    public protected(set) mixed $value = null;
+    public protected(set) string $default = '';
+    /** @var list<FormValidationError> */
+    public protected(set) array $errors = [];
     protected string $renderer = 'field';
 
-    /**
-     * @param array<string, mixed> $config unused here; a Date reads its timezone from `tz`
-     */
-    public function __construct(string $name, array $config = [])
+    public function __construct(string $name)
     {
         $this->setName($name);
     }
@@ -85,7 +85,7 @@ abstract class Field extends Element implements FieldInterface
     /**
      * {@inheritDoc}
      */
-    public function setValue($value): static
+    public function setValue(mixed $value): static
     {
         if (false === $this->immutable) {
             $this->value = $value;
@@ -95,10 +95,8 @@ abstract class Field extends Element implements FieldInterface
 
     /**
      * The value onFillValues() uses when the data has none.
-     *
-     * @param string $default
      */
-    public function setDefault($default): static
+    public function setDefault(string $default): static
     {
         $this->default = $default;
         return $this;
@@ -120,6 +118,15 @@ abstract class Field extends Element implements FieldInterface
     public function setPrefix(string $prefix): static
     {
         $this->prefix = $prefix;
+        return $this;
+    }
+
+    /**
+     * The `id` attribute; '' gives a generated one when the field is rendered.
+     */
+    public function setUid(string $uid): static
+    {
+        $this->uid = $uid;
         return $this;
     }
 
@@ -306,6 +313,38 @@ abstract class Field extends Element implements FieldInterface
 
     /**
      * {@inheritDoc}
+     */
+    public function isRequired(): bool
+    {
+        return $this->required;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function isDisabled(): bool
+    {
+        return $this->disabled;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function hasArrayName(): bool
+    {
+        return $this->arrayName;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getErrors(): array
+    {
+        return $this->errors;
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * A field with no filter set gets its own first (see init()).
      */
@@ -320,6 +359,8 @@ abstract class Field extends Element implements FieldInterface
         if (true === $this->disabled) {
             $data->erase($this->name);
         } else {
+            $this->dropUnexpectedLists($data);
+
             foreach ($this->filters as $filter) {
                 $filter->execute($this, $data);
             }
@@ -370,6 +411,8 @@ abstract class Field extends Element implements FieldInterface
      */
     public function onFillValues(FormData $data): void
     {
+        $this->dropUnexpectedLists($data);
+
         if (false === $data->has($this->name)) {
             $value = $this->default;
         } else {
@@ -404,14 +447,43 @@ abstract class Field extends Element implements FieldInterface
     }
 
     /**
-     * The value cast to a string; '' when none is set.
+     * The value cast to a string (the members of a list, comma-separated); '' when none is set.
      */
     public function toStatic(): string
     {
         // A disabled field renders its value as static text, and an unset value
         // is a legitimate state (a locked row with nothing filled in yet) — so
         // cast rather than let the declared string return type fatal.
-        return (string) ($this->getValue() ?? '');
+        $value = $this->getValue();
+
+        return \is_array($value) ? implode(', ', $value) : (string) ($value ?? '');
+    }
+
+    /**
+     * Whether the field's value can be a list: it is posted as one, or an ArrayFilter makes one.
+     */
+    protected function takesList(): bool
+    {
+        return $this->arrayName || isset($this->filters['array']);
+    }
+
+    /**
+     * A visitor chooses the shape of what is posted (`email[]=x` for the field "email"):
+     * a list becomes '' when the field takes a single value, and a list never holds another one.
+     */
+    private function dropUnexpectedLists(FormData $data): void
+    {
+        $value = $data->get($this->name);
+
+        if (!\is_array($value)) {
+            return;
+        }
+
+        $expected = $this->takesList() ? array_filter($value, static fn(mixed $member): bool => !\is_array($member)) : '';
+
+        if ($expected !== $value) {
+            $data->set($this->name, $expected);
+        }
     }
 
     /**

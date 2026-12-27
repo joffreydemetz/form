@@ -15,13 +15,13 @@ use JDZ\Form\FormData;
  */
 class Number extends InputField
 {
-    public string $type = 'number';
-    public string $errorMessage = 'Invalid number';
-    public bool $unsigned = true;
-    public bool $float = false;
-    public ?int $min = null;
-    public ?int $max = null;
-    public int|string|null $step = null;
+    public protected(set) string $type = 'number';
+    public protected(set) string $errorMessage = 'Invalid number';
+    public protected(set) bool $unsigned = true;
+    public protected(set) bool $float = false;
+    public protected(set) ?int $min = null;
+    public protected(set) ?int $max = null;
+    public protected(set) int|string|null $step = null;
     protected bool $decimal = false;
     protected int $decimals = 0;
 
@@ -128,10 +128,8 @@ class Number extends InputField
      * null or a blank string stores null (no number: a required field sees it empty);
      * anything else is cast to int (float for a float field), made positive when
      * unsigned and clamped to min / max.
-     *
-     * @param mixed $value
      */
-    public function setValue($value): static
+    public function setValue(mixed $value): static
     {
         // an empty submission is no number: 0 would pass a required check (D19)
         if (null === $value || (\is_string($value) && '' === \trim($value, " \n\r\t\v\0\f"))) {

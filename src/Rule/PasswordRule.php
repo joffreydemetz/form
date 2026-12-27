@@ -15,7 +15,7 @@ use JDZ\Form\Rule\PatternRule;
  */
 class PasswordRule extends PatternRule
 {
-    public string $name = 'password';
-    public string $message = 'Invalid password';
-    public ?FormError $errorCode = FormError::INVALID_PASSWORD;
+    public protected(set) string $name = 'password';
+    public protected(set) string $message = 'Invalid password';
+    public protected(set) ?FormError $errorCode = FormError::INVALID_PASSWORD;
 }

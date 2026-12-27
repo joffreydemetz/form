@@ -17,9 +17,9 @@ use JDZ\Form\Rule\CompareRule;
  */
 class DateLtRule extends CompareRule
 {
-    public string $name = 'dateLt';
-    public string $message = 'Field date value >= Control date value';
-    public ?FormError $errorCode = FormError::DATE_NOT_LT;
+    public protected(set) string $name = 'dateLt';
+    public protected(set) string $message = 'Field date value >= Control date value';
+    public protected(set) ?FormError $errorCode = FormError::DATE_NOT_LT;
 
     /**
      * Passes when the field is empty, or the control value is missing, '' or does

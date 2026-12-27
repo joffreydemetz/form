@@ -14,9 +14,10 @@ use JDZ\Renderer\Renderable;
 class SelectFieldOptgroup extends Renderable
 {
     protected string $renderer = 'optgroup';
-    public string $label;
-    public bool $disabled;
-    public array $options = [];
+    public protected(set) string $label;
+    public protected(set) bool $disabled;
+    /** @var list<SelectFieldOption> */
+    public protected(set) array $options = [];
 
     /**
      * @param string $label the group's `label` attribute; '' renders none
@@ -33,9 +34,7 @@ class SelectFieldOptgroup extends Renderable
     public function __clone()
     {
         foreach ($this->options as $k => $option) {
-            if (\is_object($option)) {
-                $this->options[$k] = clone $option;
-            }
+            $this->options[$k] = clone $option;
         }
     }
 

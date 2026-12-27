@@ -13,7 +13,7 @@ use JDZ\Form\InputField;
  */
 class Hidden extends InputField
 {
-    public string $type = 'hidden';
+    public protected(set) string $type = 'hidden';
 
     /**
      * {@inheritDoc}

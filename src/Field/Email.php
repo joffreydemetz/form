@@ -14,10 +14,10 @@ use JDZ\Form\InputField;
  */
 class Email extends InputField
 {
-    public string $type = 'email';
-    public string $autocomplete = 'email';
-    public string $placeholder = '';
-    public string $errorMessage = 'Invalid email address';
+    public protected(set) string $type = 'email';
+    public protected(set) string $autocomplete = 'email';
+    public protected(set) string $placeholder = '';
+    public protected(set) string $errorMessage = 'Invalid email address';
 
     /**
      * {@inheritDoc}

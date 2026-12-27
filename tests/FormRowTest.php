@@ -354,7 +354,7 @@ class FormRowTest extends TestCase
     public function testHiddenRowNeverRendersItsLabelButKeepsItAsAriaLabel(): void
     {
         $field = new HiddenField('token');
-        $field->uid = 'f-token';
+        $field->setUid('f-token');
         $row = new HiddenRow('token');
         $row->setField($field)->setLabelText('Token');
 
@@ -401,22 +401,6 @@ class FormRowTest extends TestCase
             'with label' => ['Name', '<strong>Name</strong>: This field is required'],
             'without label' => ['', 'This field is required'],
         ];
-    }
-
-    public function testValidateFailurePrefixesLegacyStringErrorsWithTheLabel(): void
-    {
-        $field = new class ('name') extends Text {
-            public function validate(FormData $data): bool
-            {
-                $this->errors = ['Bad value'];
-                return false;
-            }
-        };
-        $row = new FormRow('name');
-        $row->setLabelText('Name')->setField($field);
-
-        $this->assertFalse($row->validate(new FormData(['name' => 'x'])));
-        $this->assertSame(['<strong>Name</strong>: Bad value'], $row->getErrors());
     }
 
     public function testDisabledRowSkipsValidationAndDropsTheSubmittedValue(): void
@@ -520,7 +504,7 @@ class FormRowTest extends TestCase
     private function textField(string $name): Text
     {
         $field = new Text($name);
-        $field->uid = 'f-' . $name;
+        $field->setUid('f-' . $name);
         return $field;
     }
 

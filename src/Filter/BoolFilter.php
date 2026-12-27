@@ -14,12 +14,12 @@ use JDZ\Form\Filter;
  */
 class BoolFilter extends Filter
 {
-    public string $name = 'bool';
+    public protected(set) string $name = 'bool';
 
     /**
      * @param mixed $value
      */
-    protected function clean($value): mixed
+    protected function clean(mixed $value): mixed
     {
         $value = parent::clean($value);
 

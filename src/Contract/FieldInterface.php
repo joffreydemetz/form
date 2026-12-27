@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JDZ\Form\Contract;
 
 use JDZ\Form\FormData;
+use JDZ\Form\FormValidationError;
 
 /**
  * A form control: it holds a value, filters and validates it against the
@@ -29,6 +30,28 @@ interface FieldInterface
     public function isEmpty(): bool;
 
     /**
+     * Whether an empty value fails the validation.
+     */
+    public function isRequired(): bool;
+
+    /**
+     * Whether the field is left out of the data and rendered as text.
+     */
+    public function isDisabled(): bool;
+
+    /**
+     * Whether the field is posted as a list (see withArrayName()).
+     */
+    public function hasArrayName(): bool;
+
+    /**
+     * The errors of the last validate().
+     *
+     * @return list<FormValidationError>
+     */
+    public function getErrors(): array;
+
+    /**
      * Stores the value; an immutable field keeps the one it has.
      *
      * What is accepted depends on the field:
@@ -38,19 +61,16 @@ interface FieldInterface
      *   and clamped to min / max;
      * - a Date (Datetime, Month, Week, Year) takes a string in its stored format or in
      *   what its input posts ("2024-06", "2024-W24", "2024-06-15T10:30"), or null; null,
-     *   an unparsable string or a zero date ("0000-00-00", "1000-01-01") stores '';
-     *   another type throws a TypeError;
+     *   an unparsable string or a zero date ("0000-00-00", "1000-01-01") stores ''; a
+     *   number is read as its string (a Year column read as an int), another type stores '';
      * - a Time takes "9:30", "09:30" or "18:00:00" and stores "HH:MM"; anything else,
      *   a non-string included, stores null;
-     * - a Color takes "#rrggbb" or null; any other string stores ''; another type throws
-     *   a TypeError;
+     * - a Color takes "#rrggbb" or null; anything else stores '';
      * - a select takes a value or a list, and a multiple select also a comma-separated
      *   string; null, '' and [] select nothing;
      * - a Checkbox is immutable: its value is set with setCheckboxValue().
-     *
-     * @param mixed $value
      */
-    public function setValue($value): static;
+    public function setValue(mixed $value): static;
 
     /**
      * The value as stored, after the field's own conversion (see setValue()); null when none is set.
@@ -58,13 +78,14 @@ interface FieldInterface
     public function getValue(): mixed;
 
     /**
-     * The position among the rows of its container; 0 when it has none. Field returns an int.
+     * The position among the rows of its container; 0 when it has none.
      */
-    public function getPosition(): int|string;
+    public function getPosition(): int;
 
     /**
      * Takes the field's value from the data (its default when the data has none)
-     * and writes it back, so the data holds what the field holds.
+     * and writes it back, so the data holds what the field holds. A list is read as no
+     * value unless the field takes one (see withArrayName()).
      */
     public function onFillValues(FormData $data): void;
 

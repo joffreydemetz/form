@@ -16,7 +16,7 @@ use JDZ\Form\Filter;
  */
 class StringFilter extends Filter
 {
-    public string $name = 'string';
+    public protected(set) string $name = 'string';
 
     /**
      * @param array{authTags?: list<string>, emptyString?: mixed} $config
@@ -36,10 +36,8 @@ class StringFilter extends Filter
      * the other tags stripped (but `authTags`). The text comes back HTML-encoded:
      * "&" and "<" as &amp; and &lt;. null and numbers are cast; nothing gives
      * `emptyString`, "0" is kept.
-     *
-     * @param mixed $value
      */
-    protected function clean($value): mixed
+    protected function clean(mixed $value): mixed
     {
         // a missing value (null) or a number is cleaned as a string
         $value = (string) parent::clean($value ?? '');
@@ -74,7 +72,7 @@ class StringFilter extends Filter
 
             $body = $doc->getElementsByTagName('body');
 
-            if ($body && 0 < $body->length) {
+            if (0 < $body->length) {
                 $body = $body->item(0);
                 $value = $doc->savehtml($body);
                 $value = substr($value, 6, -7);

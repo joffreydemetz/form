@@ -14,8 +14,8 @@ use JDZ\Form\Rule\PatternRule;
  */
 class TelRule extends PatternRule
 {
-    public string $name = 'tel';
-    public string $pattern = '^[0-9\+\.\-\(\)]{7,15}?$';
-    public string $message = 'Invalid phone number';
-    public ?FormError $errorCode = FormError::INVALID_TEL;
+    public protected(set) string $name = 'tel';
+    public protected(set) string $pattern = '^[0-9\+\.\-\(\)]{7,15}?$';
+    public protected(set) string $message = 'Invalid phone number';
+    public protected(set) ?FormError $errorCode = FormError::INVALID_TEL;
 }

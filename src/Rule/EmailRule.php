@@ -17,9 +17,9 @@ use JDZ\Form\Rule;
  */
 class EmailRule extends Rule
 {
-    public string $name = 'email';
-    public string $message = 'Invalid email address';
-    public ?FormError $errorCode = FormError::INVALID_EMAIL;
+    public protected(set) string $name = 'email';
+    public protected(set) string $message = 'Invalid email address';
+    public protected(set) ?FormError $errorCode = FormError::INVALID_EMAIL;
 
     /**
      * Passes when the field is empty.
@@ -29,10 +29,10 @@ class EmailRule extends Rule
     public function execute(FieldInterface $field, FormData $data): void
     {
         if (false === $field->isEmpty()) {
-            $value = $data->get($field->getName());
-
-            if (false === strpos($value, '@') || !\filter_var($value, \FILTER_VALIDATE_EMAIL)) {
-                throw new InvalidException($this->message, $this->errorCode);
+            foreach ($this->texts($field, $data) as $text) {
+                if (null === $text || false === \filter_var($text, \FILTER_VALIDATE_EMAIL)) {
+                    throw new InvalidException($this->message, $this->errorCode);
+                }
             }
         }
     }

@@ -13,6 +13,6 @@ use JDZ\Form\InputField;
  */
 class Search extends InputField
 {
-    public string $type = 'search';
-    public string $autocomplete = 'search';
+    public protected(set) string $type = 'search';
+    public protected(set) string $autocomplete = 'search';
 }

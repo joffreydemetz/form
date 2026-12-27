@@ -17,7 +17,7 @@ use JDZ\Form\Filter\IntFilter;
  */
 class DecimalFilter extends IntFilter
 {
-    public string $name = 'decimal';
+    public protected(set) string $name = 'decimal';
 
     /**
      * @param array{decimals?: int, float?: bool, unsigned?: bool} $config
@@ -35,10 +35,8 @@ class DecimalFilter extends IntFilter
     /**
      * The number rounded to `decimals`, as a string without thousands separator;
      * null for no value.
-     *
-     * @param mixed $value
      */
-    protected function clean($value): mixed
+    protected function clean(mixed $value): mixed
     {
         $value = parent::clean($value);
 

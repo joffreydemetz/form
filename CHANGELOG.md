@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0 — 2026-12-28
+
+Requires PHP 8.5 (tested on 8.5 and 8.6), `jdz/data ^3.0` and `jdz/htmlrenderer ^2.0`. Read [UPGRADE.md](UPGRADE.md) before moving from 1.x.
+
+- A list posted for a single value (`email[]=x`) is an empty value. It was a `TypeError`, so an error page any visitor could cause, on `Email`, `Tel`, `Password`, `Color` and the date fields; the other fields handed the array to your code. A list never holds another list.
+- A field posted as a list has each of its values checked by `EmailRule`, `UrlRule` and `PatternRule` (`DateRule`, `TelRule`…): it was a `TypeError`, or always refused for a URL.
+- `Date` and `Color` fields read a number as its text and any other type as no value: a `Year` filled from an integer column was a `TypeError`.
+- A text with an `ArrayFilter` shown again after a submit holds its values, comma-separated (it showed "Array").
+- `DateGtRule` / `DateLtRule`: a control value that is a list or a boolean is no control date (it was a `TypeError`).
+- Rows named by a number keep their order when they are moved.
+- The public properties of the fields, options, filters, rules and errors are read-only from outside. New setters where a property was the only way: `Field::setUid()`, `Time::setMin()` / `setMax()`, `Rule::setName()`; `Rule::setErrorCode()` takes null.
+- `FieldInterface` has `isRequired()`, `isDisabled()`, `hasArrayName()` and `getErrors()`; `MaxlengthInterface` (inputs and textareas) has `getMaxlength()`. The row and fieldset interfaces declare what the form calls on them, and `getFieldset()` / `getFormRow()` are no longer nullable: they throw.
+- `setValue()` and `clean()` take `mixed`, `setDefault()` a `string`, `addOption()` an option or an optgroup.
+- Removed: the `$config` parameter of the fields' constructor (a `Date` keeps its own), the unused `$direction` parameter of `setFormRowPosition()`, and errors given as plain strings.
+- `FormValidationError` is a `final readonly` class.
+- PHPUnit 13.
+
 ## 1.3.0 — 2026-12-20
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.

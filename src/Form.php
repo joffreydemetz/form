@@ -32,9 +32,13 @@ class Form extends Element implements FormInterface
     protected bool $multipart = false;
     protected bool $vertical = true;
     protected bool $wide = false;
+    /** @var list<FormValidationError> */
     protected array $errors = [];
+    /** @var array<string, FormFieldsetInterface> */
     protected array $fieldsets = [];
+    /** @var array<string, FormRowInterface> */
     protected array $formRows = [];
+    /** @var array<string, FormButton> */
     protected array $buttons = [];
     protected FormData $data;
 
@@ -609,7 +613,7 @@ class Form extends Element implements FormInterface
         $fieldsets = [];
         foreach ($names as $name) {
             if (isset($this->fieldsets[$name])) {
-                $fieldsets[$name] = $this->getFieldset($name);
+                $fieldsets[$name] = $this->fieldsets[$name];
             }
         }
 

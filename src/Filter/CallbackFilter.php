@@ -42,10 +42,8 @@ class CallbackFilter extends StringFilter
     /**
      * Cleans the value like a string, then returns what the callback makes of it
      * (called with the cleaned value only).
-     *
-     * @param mixed $value
      */
-    public function clean($value): mixed
+    public function clean(mixed $value): mixed
     {
         $value = parent::clean($value);
 

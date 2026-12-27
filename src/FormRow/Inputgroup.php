@@ -24,7 +24,8 @@ use JDZ\Renderer\Span;
 class Inputgroup extends FormRow implements InputgroupFormRowInterface
 {
     protected string $renderer = 'inputgroup';
-    public array $parts = [];
+    /** @var array<string, Span|FormButton|FieldInterface> */
+    public protected(set) array $parts = [];
 
     /**
      * {@inheritDoc}
@@ -109,15 +110,8 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
             if (false === $part->validate($data)) {
                 $valid = false;
 
-                foreach ($part->errors as $error) {
-                    if ($error instanceof FormValidationError) {
-                        $this->errors[] = new FormValidationError(
-                            $error->code,
-                            $label . $error->message,
-                        );
-                    } else {
-                        $this->errors[] = $label . $error;
-                    }
+                foreach ($part->getErrors() as $error) {
+                    $this->errors[] = new FormValidationError($error->code, $label . $error->message);
                 }
             }
         }

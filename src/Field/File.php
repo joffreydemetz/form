@@ -15,7 +15,7 @@ use JDZ\Form\InputField;
  */
 class File extends InputField
 {
-    public string $type = 'file';
+    public protected(set) string $type = 'file';
     protected string $accept = '';
     protected bool $multiple = false;
 

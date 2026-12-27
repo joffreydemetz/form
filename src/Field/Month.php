@@ -14,8 +14,8 @@ use JDZ\Form\Field\Date;
  */
 class Month extends Date
 {
-    public string $type = 'month';
-    public string $pattern = '[0-9]{4}-[0-9]{2}';
+    public protected(set) string $type = 'month';
+    public protected(set) string $pattern = '[0-9]{4}-[0-9]{2}';
     protected string $formatOutput = 'Y-m';
     protected string $formatReadable = 'm/Y';
 

@@ -46,8 +46,8 @@ class TimeFieldTest extends TestCase
     public function testBoundsAreRenderedAsHoursAndMinutes(): void
     {
         $field = new Time('opens');
-        $field->min = '08:00:00';
-        $field->max = '18:75';
+        $field->setMin('08:00:00');
+        $field->setMax('18:75');
 
         $attrs = $field->toData()['attrs'];
 

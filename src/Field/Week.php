@@ -15,8 +15,8 @@ use JDZ\Form\Field\Date;
  */
 class Week extends Date
 {
-    public string $type = 'week';
-    public string $pattern = '[0-9]{4}-W[0-9]{2}';
+    public protected(set) string $type = 'week';
+    public protected(set) string $pattern = '[0-9]{4}-W[0-9]{2}';
     protected string $formatOutput = 'o-\WW';
     protected string $formatReadable = 'o \W-W';
 
