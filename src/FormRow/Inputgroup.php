@@ -113,7 +113,7 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
                     if ($error instanceof FormValidationError) {
                         $this->errors[] = new FormValidationError(
                             $error->code,
-                            $label . $error->message
+                            $label . $error->message,
                         );
                     } else {
                         $this->errors[] = $label . $error;
@@ -167,7 +167,7 @@ class Inputgroup extends FormRow implements InputgroupFormRowInterface
      */
     private function fieldParts(): array
     {
-        return array_filter($this->parts, static fn ($part): bool => $part instanceof FieldInterface);
+        return array_filter($this->parts, static fn($part): bool => $part instanceof FieldInterface);
     }
 
     /**

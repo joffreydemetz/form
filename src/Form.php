@@ -329,7 +329,7 @@ class Form extends Element implements FormInterface
      */
     public function makeFormFieldset(string $name): FormFieldsetInterface
     {
-        if ( $this->hasFieldset($name) ) {
+        if ($this->hasFieldset($name)) {
             return $this->getFieldset($name);
         }
 

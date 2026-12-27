@@ -416,7 +416,7 @@ class FormRow extends Element implements FormRowInterface
                     if ($error instanceof FormValidationError) {
                         $this->errors[] = new FormValidationError(
                             $error->code,
-                            $label . $error->message
+                            $label . $error->message,
                         );
                     } else {
                         $this->errors[] = $label . $error;

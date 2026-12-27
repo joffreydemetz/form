@@ -142,7 +142,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
     public function areDisabled(array $list = []): static
     {
         foreach ($this->list as $item) {
-            $item->withDisabled(in_array((string)$item->getValue(), array_map('strval', $list), true));
+            $item->withDisabled(in_array((string) $item->getValue(), array_map('strval', $list), true));
         }
         return $this;
     }
@@ -192,7 +192,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
             $checked = [];
         } elseif (!is_array($checked)) {
             // a number set by code (a TINYINT read as an int) reads as its string
-            $checked = explode(',', (string)$checked);
+            $checked = explode(',', (string) $checked);
         }
 
         $this->checkedList = array_values($checked);
@@ -218,7 +218,7 @@ class Checkboxes extends FormRow implements CheckboxesInterface
             $label = $this->labelText ? '<strong>' . $this->labelText . '</strong>: ' : '';
             $this->errors[] = new FormValidationError(
                 FormError::REQUIRED,
-                $label . $this->getRequiredErrorMessage()
+                $label . $this->getRequiredErrorMessage(),
             );
             return false;
         }
@@ -361,6 +361,6 @@ class Checkboxes extends FormRow implements CheckboxesInterface
      */
     protected function isChecked(mixed $value): bool
     {
-        return in_array((string)$value, array_map('strval', $this->checkedList), true);
+        return in_array((string) $value, array_map('strval', $this->checkedList), true);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Filter;
@@ -45,7 +46,7 @@ class ArrayFilter extends StringFilter
         }
 
         if (!is_array($value)) {
-            $value = explode(',', (string)$value);
+            $value = explode(',', (string) $value);
         }
 
         $list = [];
@@ -54,7 +55,7 @@ class ArrayFilter extends StringFilter
                 continue;
             }
 
-            $member = parent::clean((string)$member);
+            $member = parent::clean((string) $member);
             if ('' !== $member) {
                 $list[] = $member;
             }

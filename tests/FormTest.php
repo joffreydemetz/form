@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests;
@@ -61,7 +62,7 @@ class FormTest extends TestCase
 
     private function refusingRow(string $name): FormRow
     {
-        return new class($name) extends FormRow {
+        return new class ($name) extends FormRow {
             public function onPrepare(): bool
             {
                 return false;
@@ -71,7 +72,7 @@ class FormTest extends TestCase
 
     private function refusingHiddenRow(string $name): HiddenRow
     {
-        return new class($name) extends HiddenRow {
+        return new class ($name) extends HiddenRow {
             public function onPrepare(): bool
             {
                 return false;
@@ -86,7 +87,7 @@ class FormTest extends TestCase
     {
         return array_map(
             static fn(FormValidationError $error): array => [$error->code, $error->message],
-            $form->getErrors()
+            $form->getErrors(),
         );
     }
 
@@ -135,7 +136,7 @@ class FormTest extends TestCase
         // D22-3 (1.2.0): prefix, csrf and captcha are part of the form data
         $this->assertSame(
             ['renderer' => 'form', 'attrs' => $expectedAttrs, 'name' => 'contact', 'prefix' => '', 'csrf' => false, 'captcha' => false],
-            $form->toData()
+            $form->toData(),
         );
     }
 
@@ -628,8 +629,8 @@ class FormTest extends TestCase
                     if ('Atlantis' === $field->getValue()) {
                         throw new RuleException('Unknown city', $code);
                     }
-                }
-            )
+                },
+            ),
         );
 
         $form->init(new FormData(['name' => '', 'city' => 'Atlantis', 'id' => '']));
@@ -706,7 +707,7 @@ class FormTest extends TestCase
         $this->assertSame('', $form->getData()->get('name'));
         $this->assertSame(
             [[FormError::REQUIRED, '<strong>Name</strong>: This field is required']],
-            $this->errorSummary($form)
+            $this->errorSummary($form),
         );
     }
 
@@ -772,7 +773,7 @@ class FormTest extends TestCase
 
     public function testInitRunsTheHooksAroundPopulate(): void
     {
-        $form = new class('contact') extends Form {
+        $form = new class ('contact') extends Form {
             protected function onBeforeInit(FormData $data): void
             {
                 if (false === $data->has('name')) {
@@ -838,7 +839,7 @@ class FormTest extends TestCase
         $form = $this->createForm('contact');
         $form->makeFormFieldset('main');
         $visible = $form->addFormRow($this->textRow('token', 'Token'));
-        $refusing = new class('token') extends HiddenRow {
+        $refusing = new class ('token') extends HiddenRow {
             public function onPrepare(): bool
             {
                 return false;

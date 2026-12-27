@@ -36,7 +36,7 @@ class MaxlengthRule extends Rule
                 // an arrayName input: the length applies to each value, like the HTML maxlength
                 $maxlength = $field->maxlength;
                 $cut = \is_array($value)
-                    ? array_map(fn (mixed $item): mixed => $this->cut($item, $maxlength), $value)
+                    ? array_map(fn(mixed $item): mixed => $this->cut($item, $maxlength), $value)
                     : $this->cut($value, $maxlength);
 
                 if ($cut !== $value) {

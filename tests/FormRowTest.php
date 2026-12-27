@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests;
@@ -404,7 +405,7 @@ class FormRowTest extends TestCase
 
     public function testValidateFailurePrefixesLegacyStringErrorsWithTheLabel(): void
     {
-        $field = new class('name') extends Text {
+        $field = new class ('name') extends Text {
             public function validate(FormData $data): bool
             {
                 $this->errors = ['Bad value'];
@@ -543,7 +544,7 @@ class FormRowTest extends TestCase
      */
     private function positions(array $rows): array
     {
-        $positions = array_map(static fn (FormRow $row): int => $row->getPosition(), $rows);
+        $positions = array_map(static fn(FormRow $row): int => $row->getPosition(), $rows);
         asort($positions);
         return $positions;
     }

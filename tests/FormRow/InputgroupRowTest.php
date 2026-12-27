@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests\FormRow;
@@ -361,7 +362,7 @@ class InputgroupRowTest extends TestCase
         $this->assertSame(['number' => '12', 'street' => '', 'country' => 'FR'], $form->getData()->all());
         $this->assertSame(
             [[FormError::REQUIRED, '<strong>Address</strong>: This field is required']],
-            array_map(static fn (FormValidationError $error): array => [$error->code, $error->message], $form->getErrors())
+            array_map(static fn(FormValidationError $error): array => [$error->code, $error->message], $form->getErrors()),
         );
 
         $form->getData()->set('street', ' Main st ');
@@ -376,8 +377,8 @@ class InputgroupRowTest extends TestCase
         $this->assertContainsOnlyInstancesOf(FormValidationError::class, $row->getErrors());
 
         return array_map(
-            static fn (FormValidationError $error): array => [$error->code, $error->message],
-            $row->getErrors()
+            static fn(FormValidationError $error): array => [$error->code, $error->message],
+            $row->getErrors(),
         );
     }
 

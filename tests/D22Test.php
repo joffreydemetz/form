@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests;
@@ -46,7 +47,7 @@ class D22Test extends TestCase
     {
         $form = new Form('f');
         $calls = 0;
-        $fieldset = new class('main', $calls) extends \JDZ\Form\FormFieldset {
+        $fieldset = new class ('main', $calls) extends \JDZ\Form\FormFieldset {
             public function __construct(string $name, private int &$calls)
             {
                 parent::__construct($name);

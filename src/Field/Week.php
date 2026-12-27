@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Field;
@@ -25,7 +26,7 @@ class Week extends Date
     protected function sanitizeInputValueDate(?string $value): ?string
     {
         if ($value && preg_match('/^(\d{4})-W(\d{2})$/', $value, $m)) {
-            $value = (new \DateTimeImmutable())->setISODate((int)$m[1], (int)$m[2])->format('Y-m-d');
+            $value = (new \DateTimeImmutable())->setISODate((int) $m[1], (int) $m[2])->format('Y-m-d');
         }
 
         return parent::sanitizeInputValueDate($value);

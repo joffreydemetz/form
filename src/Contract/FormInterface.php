@@ -18,8 +18,8 @@ use JDZ\Form\Contract\FormFieldsetInterface;
  */
 interface FormInterface
 {
-    const METHOD_POST = 'POST';
-    const METHOD_GET = 'GET';
+    public const METHOD_POST = 'POST';
+    public const METHOD_GET = 'GET';
 
     /**
      * Builds the form on the data: the rows are added, filled from the data and

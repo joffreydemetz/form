@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests;
@@ -41,7 +42,7 @@ class FormFieldsetTest extends TestCase
 
     private function refusingRow(string $name): FormRow
     {
-        return new class($name) extends FormRow {
+        return new class ($name) extends FormRow {
             public function onPrepare(): bool
             {
                 return false;

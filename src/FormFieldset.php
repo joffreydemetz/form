@@ -227,7 +227,7 @@ class FormFieldset extends Element implements FormFieldsetInterface
         } elseif ('last' === $position) {
             $index = count($others);
         } else {
-            $index = max(0, min(count($others), (int)$position - 1));
+            $index = max(0, min(count($others), (int) $position - 1));
         }
 
         array_splice($others, $index, 0, [$moved]);

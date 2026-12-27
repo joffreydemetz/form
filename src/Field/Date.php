@@ -53,7 +53,7 @@ class Date extends InputField
         $this->addFilter(
             new \JDZ\Form\Filter\DateFilter([
                 'format' => $this->formatInput,
-            ])
+            ]),
         );
     }
 

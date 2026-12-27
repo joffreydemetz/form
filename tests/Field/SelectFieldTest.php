@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Field;
@@ -35,7 +36,7 @@ class SelectFieldTest extends TestCase
             static fn(array $item): string => 'optgroup' === $item['renderer']
                 ? $item['label'] . '[' . implode(',', array_map(static fn(array $o): string => $o['attrs']['value'], $item['options'])) . ']'
                 : $item['attrs']['value'],
-            $options
+            $options,
         );
     }
 

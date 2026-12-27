@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Filter;
@@ -41,12 +42,12 @@ class StringFilter extends Filter
     protected function clean($value): mixed
     {
         // a missing value (null) or a number is cleaned as a string
-        $value = (string)parent::clean($value ?? '');
+        $value = (string) parent::clean($value ?? '');
 
         $value = \mb_encode_numericentity(
             \htmlspecialchars_decode(\htmlentities($value, \ENT_NOQUOTES, 'UTF-8', false), \ENT_NOQUOTES),
             [0x80, 0x10FFFF, 0, ~0],
-            'UTF-8'
+            'UTF-8',
         );
 
         // empty() would also swallow the value "0"

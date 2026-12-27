@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form;
@@ -30,7 +31,7 @@ class FormData extends Data
     {
         $data = $this->all();
         if (true === $object) {
-            $data = (object)$data;
+            $data = (object) $data;
         }
         return $data;
     }

@@ -66,7 +66,7 @@ abstract class SelectField extends Field
         if (null === $value || '' === $value || [] === $value) {
             $list = [];
         } elseif (true === $this->multiple) {
-            $list = \is_array($value) ? $value : explode(',', (string)$value);
+            $list = \is_array($value) ? $value : explode(',', (string) $value);
         } else {
             $list = [$value];
         }
@@ -136,7 +136,7 @@ abstract class SelectField extends Field
         if (1 === count($this->options)) {
             $only = $this->options[0];
 
-            if ($only instanceof SelectFieldOption && in_array((string)$only->value, ['', '0'], true)) {
+            if ($only instanceof SelectFieldOption && in_array((string) $only->value, ['', '0'], true)) {
                 return false;
             }
         }
@@ -189,7 +189,7 @@ abstract class SelectField extends Field
 
         foreach ($this->options as $item) {
             foreach ($item instanceof SelectFieldOptgroup ? $item->options : [$item] as $option) {
-                $option->withDisabled(in_array((string)$option->value, $list, true));
+                $option->withDisabled(in_array((string) $option->value, $list, true));
             }
         }
         return $this;
@@ -209,7 +209,7 @@ abstract class SelectField extends Field
      */
     protected function isSelected(mixed $value): bool
     {
-        return in_array((string)$value, array_map('strval', $this->selected), true);
+        return in_array((string) $value, array_map('strval', $this->selected), true);
     }
 
     /**

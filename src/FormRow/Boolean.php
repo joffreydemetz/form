@@ -103,7 +103,7 @@ class Boolean extends Checkboxes implements BooleanInterface
         parent::onFillValues($data);
 
         foreach ($this->list as $item) {
-            $item->withChecked((string)$data->get($this->name) === $item->value);
+            $item->withChecked((string) $data->get($this->name) === $item->value);
         }
     }
 }

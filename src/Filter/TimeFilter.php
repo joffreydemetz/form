@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Filter;
@@ -39,8 +40,8 @@ class TimeFilter extends Filter
             return null;
         }
 
-        $hours = (int)$m[1];
-        $minutes = (int)$m[2];
+        $hours = (int) $m[1];
+        $minutes = (int) $m[2];
 
         if ($hours > 23 || $minutes > 59) {
             return null;

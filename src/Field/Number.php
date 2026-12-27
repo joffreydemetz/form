@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Field;
@@ -41,14 +42,14 @@ class Number extends InputField
                 new \JDZ\Form\Filter\DecimalFilter([
                     'float' => $this->float,
                     'decimals' => $this->decimals,
-                ])
+                ]),
             );
         } else {
             $this->addFilter(
                 new \JDZ\Form\Filter\IntFilter([
                     'unsigned' => $this->unsigned,
                     'float' => $this->float,
-                ])
+                ]),
             );
         }
     }
@@ -138,9 +139,9 @@ class Number extends InputField
         }
 
         if (true === $this->float) {
-            $value = (float)$value;
+            $value = (float) $value;
         } else {
-            $value = (int)$value;
+            $value = (int) $value;
         }
 
         if (true === $this->unsigned) {

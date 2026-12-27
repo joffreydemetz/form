@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Filter;
@@ -40,7 +41,7 @@ class DateFilter extends Filter
      */
     private function fromDatetimeLocal(string $value): string
     {
-        return (string)\preg_replace("/^([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}:[0-9]{2})$/", "$1 $2:00", $value);
+        return (string) \preg_replace("/^([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}:[0-9]{2})$/", "$1 $2:00", $value);
     }
 
     /**

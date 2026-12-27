@@ -28,7 +28,7 @@ class Color extends InputField
         parent::init();
 
         $this->addFilter(
-            new \JDZ\Form\Filter\ColorFilter()
+            new \JDZ\Form\Filter\ColorFilter(),
         );
     }
 
@@ -52,7 +52,7 @@ class Color extends InputField
     {
         if (!isset($this->rules['color'])) {
             $this->addRule(
-                new \JDZ\Form\Rule\ColorRule($this->errorMessage)
+                new \JDZ\Form\Rule\ColorRule($this->errorMessage),
             );
         }
 

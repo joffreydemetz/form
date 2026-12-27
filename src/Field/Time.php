@@ -29,7 +29,7 @@ class Time extends InputField
         parent::init();
 
         $this->addFilter(
-            new \JDZ\Form\Filter\TimeFilter()
+            new \JDZ\Form\Filter\TimeFilter(),
         );
     }
 

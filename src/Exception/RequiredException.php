@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Exception;
@@ -8,6 +9,4 @@ namespace JDZ\Form\Exception;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-class RequiredException extends RuleException
-{
-}
+class RequiredException extends RuleException {}

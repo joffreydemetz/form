@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Field;
@@ -20,7 +21,7 @@ class Tel extends InputField
     public string $pattern = '^[0-9\+\.\-\(\)]{7,15}?$';
     public string $errorMessage = 'Invalid phone number';
     public int $maxlength = 15;
-    
+
     /**
      * {@inheritDoc}
      *
@@ -31,7 +32,7 @@ class Tel extends InputField
         parent::init();
 
         $this->addFilter(
-            new \JDZ\Form\Filter\TelFilter()
+            new \JDZ\Form\Filter\TelFilter(),
         );
 
         /* @TODO LOAD pattern with i18nPhone */

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Example: User Registration Form
  *
@@ -29,7 +30,7 @@ $form->setAction('/register')
 
 // Account fieldset
 $form->addFieldset(
-    (new FormFieldset('main'))->setLabel('Account Information')
+    (new FormFieldset('main'))->setLabel('Account Information'),
 );
 
 // Username
@@ -71,7 +72,7 @@ $form->addFormRow($confirmRow);
 
 // Profile fieldset
 $form->addFieldset(
-    (new FormFieldset('profile'))->setLabel('Profile Details')
+    (new FormFieldset('profile'))->setLabel('Profile Details'),
 );
 
 // Country select

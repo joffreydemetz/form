@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Field;
@@ -94,7 +95,7 @@ class Image extends Text
         }
 
         if ($this->maxSelection > 0) {
-            $attrs['data-media-max-selection'] = (string)$this->maxSelection;
+            $attrs['data-media-max-selection'] = (string) $this->maxSelection;
         }
 
         if (true === $this->multipleSelection) {

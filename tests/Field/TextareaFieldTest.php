@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Field;
@@ -141,7 +142,7 @@ class TextareaFieldTest extends TestCase
 
         $this->assertSame(
             ['id' => 'copy-id', 'name' => 'message', 'placeholder' => 'Your message', 'cols' => 40, 'rows' => 6, 'maxlength' => 2000],
-            $copy->toData()['attrs']
+            $copy->toData()['attrs'],
         );
     }
 }

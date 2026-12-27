@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests\FormRow;
@@ -64,7 +65,7 @@ class CheckboxesRowTest extends TestCase
 
         $this->assertSame(['b'], $row->getCheckedList());
         $this->assertSame([false, false, true], $this->checkedFlags($data));
-        $this->assertSame(['colors', 'colors', 'colors'], array_map(static fn (array $item): string => $item['attrs']['name'], $data['list']));
+        $this->assertSame(['colors', 'colors', 'colors'], array_map(static fn(array $item): string => $item['attrs']['name'], $data['list']));
     }
 
     #[DataProvider('requiredFailures')]
@@ -276,7 +277,7 @@ class CheckboxesRowTest extends TestCase
         $row = $this->colors();
         $row->setPrefix('opts');
 
-        $names = array_map(static fn (array $item): string => $item['attrs']['name'], $row->toData()['list']);
+        $names = array_map(static fn(array $item): string => $item['attrs']['name'], $row->toData()['list']);
 
         $this->assertSame(['opts[colors][]', 'opts[colors][]', 'opts[colors][]'], $names);
     }
@@ -333,7 +334,7 @@ class CheckboxesRowTest extends TestCase
      */
     private function checkedFlags(array $data): array
     {
-        return array_map(static fn (array $item): bool => isset($item['attrs']['checked']), $data['list']);
+        return array_map(static fn(array $item): bool => isset($item['attrs']['checked']), $data['list']);
     }
 
     /**
@@ -342,8 +343,8 @@ class CheckboxesRowTest extends TestCase
     private function renderedValues(array $data): array
     {
         return array_map(
-            static fn (array $item): string => $item['attrs']['value'] . (isset($item['attrs']['disabled']) ? '*' : ''),
-            $data['list']
+            static fn(array $item): string => $item['attrs']['value'] . (isset($item['attrs']['disabled']) ? '*' : ''),
+            $data['list'],
         );
     }
 

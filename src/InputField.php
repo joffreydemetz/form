@@ -91,7 +91,7 @@ abstract class InputField extends Field
 
         $attrs['type'] = $this->type;
         // raw: the renderer escapes every attribute, once (D18)
-        $attrs['value'] = (null !== $this->value) ? (string)$this->value : '';
+        $attrs['value'] = (null !== $this->value) ? (string) $this->value : '';
 
         if ('' !== $this->placeholder) {
             $attrs['placeholder'] = $this->placeholder;

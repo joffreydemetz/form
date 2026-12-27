@@ -357,7 +357,7 @@ abstract class Field extends Element implements FieldInterface
             } catch (RuleException $e) {
                 $this->errors[] = new FormValidationError(
                     $e->errorCode ?? $rule->errorCode ?? FormError::CUSTOM,
-                    $e->getMessage()
+                    $e->getMessage(),
                 );
             }
         }
@@ -411,7 +411,7 @@ abstract class Field extends Element implements FieldInterface
         // A disabled field renders its value as static text, and an unset value
         // is a legitimate state (a locked row with nothing filled in yet) — so
         // cast rather than let the declared string return type fatal.
-        return (string)($this->getValue() ?? '');
+        return (string) ($this->getValue() ?? '');
     }
 
     /**
@@ -465,7 +465,7 @@ abstract class Field extends Element implements FieldInterface
      */
     public function setPosition(int|string $position): static
     {
-        $this->position = (int)$position;
+        $this->position = (int) $position;
         return $this;
     }
 }

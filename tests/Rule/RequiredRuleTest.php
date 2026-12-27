@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Tests\Rule;
@@ -45,4 +46,5 @@ class RequiredRuleTest extends RuleTestCase
         $field = new Text('value');
         $field->setValue('');
         (new RequiredRule())->execute($field, new FormData(['value' => '']));
-    }}
+    }
+}

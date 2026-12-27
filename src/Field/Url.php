@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace JDZ\Form\Field;
@@ -28,7 +29,7 @@ class Url extends InputField
         parent::init();
 
         $this->addFilter(
-            new \JDZ\Form\Filter\UrlFilter()
+            new \JDZ\Form\Filter\UrlFilter(),
         );
     }
 
